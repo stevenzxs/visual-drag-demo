@@ -91,15 +91,20 @@ export default {
       leftList: true,
     }
   },
-  computed: mapState([
-    'componentData',
-    'curComponent',
-    'isClickComponent',
-    'canvasStyleData',
-    'editor',
-    'rightList',
-    'isDarkMode',
-  ]),
+  computed: {
+    ...mapState([
+      'componentData',
+      'curComponent',
+      'isClickComponent',
+      'canvasStyleData',
+      'editor',
+      'rightList',
+      'isDarkMode',
+    ]),
+    scale() {
+      return this.canvasStyleData.scale / 100
+    },
+  },
   created() {
     this.restore()
     // 全局监听按键事件
@@ -130,10 +135,13 @@ export default {
 
       const index = e.dataTransfer.getData('index')
       const rectInfo = this.editor.getBoundingClientRect()
-      if (index) {
+      if (index && componentList[index]) {
         const component = deepCopy(componentList[index])
-        component.style.top = e.clientY - rectInfo.y
-        component.style.left = e.clientX - rectInfo.x
+        if (!component.style) {
+          component.style = {}
+        }
+        component.style.top = (e.clientY - rectInfo.y) / this.scale
+        component.style.left = (e.clientX - rectInfo.x) / this.scale
         component.id = generateID()
 
         // 根据画面比例修改组件样式比例
@@ -201,14 +209,13 @@ export default {
     }
 
     .left-btn {
-      margin-left: 200px;
+      left: 200px;
       border-radius: 0 50% 50% 0;
       padding: 9px 4px 9px 2px;
     }
 
     .right-btn {
-      right: 0;
-      margin-right: 288px;
+      right: 288px;
       border-radius: 50% 0 0 50%;
       padding: 9px 2px 9px 4px;
     }
@@ -272,9 +279,12 @@ export default {
       }
     }
 
-    .left.inactive ~ .center,
-    .left.inactive ~ .btn.left-btn {
+    .left.inactive ~ .center {
       margin-left: 10px;
+    }
+
+    .left.inactive ~ .btn.left-btn {
+      left: 10px;
     }
 
     .right {
@@ -338,7 +348,7 @@ export default {
     }
 
     .right.inactive ~ .btn.right-btn {
-      margin-right: 10px;
+      right: 10px;
     }
 
     .center {

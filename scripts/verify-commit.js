@@ -1,4 +1,3 @@
-// eslint-disable-next-line import/no-extraneous-dependencies
 const chalk = require('chalk')
 
 const msgPath = process.argv[2]

@@ -54,11 +54,11 @@ export default {
         this[event](events[event])
       })
 
-      eventBus.$emit('v-click', this.config.id)
+      eventBus.emit('v-click', this.config.id)
     },
 
     onMouseEnter() {
-      eventBus.$emit('v-hover', this.config.id)
+      eventBus.emit('v-hover', this.config.id)
     },
   },
 }

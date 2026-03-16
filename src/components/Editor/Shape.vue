@@ -72,18 +72,23 @@ export default {
       cursors: {},
     }
   },
-  computed: mapState(['curComponent', 'editor', 'showRight']),
+  computed: {
+    ...mapState(['curComponent', 'editor', 'showRight']),
+    scale() {
+      return this.$store.state.canvasStyleData.scale / 100
+    },
+  },
   mounted() {
     // 用于 Group 组件
     if (this.curComponent) {
       this.cursors = this.getCursor() // 根据旋转角度获取光标位置
     }
-    eventBus.$on('runAnimation', () => {
+    eventBus.on('runAnimation', () => {
       if (this.element == this.curComponent) {
         runAnimation(this.$el, this.curComponent.animations)
       }
     })
-    eventBus.$on('stopAnimation', () => {
+    eventBus.on('stopAnimation', () => {
       this.$el.classList.remove('animated', 'infinite')
     })
   },
@@ -210,7 +215,7 @@ export default {
 
     handleMouseDownOnShape(e) {
       // 将当前点击组件的事件传播出去，目前的消费是 VText 组件 https://github.com/woai3c/visual-drag-demo/issues/90
-      this.$nextTick(() => eventBus.$emit('componentClick'))
+      this.$nextTick(() => eventBus.emit('componentClick'))
 
       this.$store.commit('setInEditorStatus', true)
       this.$store.commit('setClickComponentStatus', true)
@@ -237,8 +242,9 @@ export default {
         hasMove = true
         const curX = moveEvent.clientX
         const curY = moveEvent.clientY
-        pos.top = curY - startY + startTop
-        pos.left = curX - startX + startLeft
+        // 考虑画布缩放比例计算位移
+        pos.top = (curY - startY) / this.scale + startTop
+        pos.left = (curX - startX) / this.scale + startLeft
 
         // 修改当前组件样式
         this.$store.commit('setShapeStyle', pos)
@@ -249,14 +255,14 @@ export default {
           // 后面两个参数代表鼠标移动方向
           // curY - startY > 0 true 表示向下移动 false 表示向上移动
           // curX - startX > 0 true 表示向右移动 false 表示向左移动
-          eventBus.$emit('move', curY - startY > 0, curX - startX > 0)
+          eventBus.emit('move', curY - startY > 0, curX - startX > 0)
         })
       }
 
       const up = () => {
         hasMove && this.$store.commit('recordSnapshot')
         // 触发元素停止移动事件，用于隐藏标线
-        eventBus.$emit('unmove')
+        eventBus.emit('unmove')
         document.removeEventListener('mousemove', move)
         document.removeEventListener('mouseup', up)
       }

@@ -111,7 +111,7 @@ export default {
     // 获取编辑器元素
     this.$store.commit('getEditor')
 
-    eventBus.$on('hideArea', () => {
+    eventBus.on('hideArea', () => {
       this.hideArea()
     })
   },

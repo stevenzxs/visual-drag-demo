@@ -9,6 +9,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.0.0] - 2026-03-16
 
+### Added
+
+- Vue 3 feature flags in `vue.config.js` to eliminate console warnings
+- Drag and drop support with scale awareness for canvas components
+- `user-select: none` and `-webkit-user-drag: element` CSS properties to component list items
+
+### Fixed
+
+- **Drag and Drop Issues**
+
+  - Fixed eventBus migration from Vue 2 `$on/$off/$emit` to mitt `on/off/emit`
+  - Fixed component placement offset when dragging from left sidebar to canvas
+  - Fixed component dragging offset during mouse move with canvas scale
+  - Fixed drag start event binding on individual component items instead of parent container
+  - Removed CSS transition delay that caused 1-second unresponsive period after page refresh
+  - Fixed `n-input-number` type validation by providing default value of 0
+
+- **Component Rendering Issues**
+
+  - Fixed `component.style` undefined error in `handleDrop` method
+  - Fixed `[object Promise]` display issue by converting async component imports to synchronous
+  - Fixed `this.$set is not a function` error by using direct property assignment
+  - Fixed `element.style` undefined error in VText component with optional chaining
+
+- **UI Positioning Issues**
+
+  - Fixed `show-list` button positioning by changing `margin-left` to `left` for absolute positioning
+  - Fixed right button position from `right: 0; margin-right: 288px` to `right: 288px`
+  - Fixed button positioning when left/right panels are collapsed
+
+- **Event Handling**
+  - Added `emits` option declarations to components using `v-model`
+  - Fixed Modal component `v-model` event declaration
+  - Fixed AnimationSettingModal, AceEditor, Preview, VText component emits
+
 ### Changed
 
 - **MAJOR**: Migrated from Element Plus to Naive UI

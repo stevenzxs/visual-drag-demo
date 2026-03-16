@@ -43,6 +43,7 @@ export default {
       default: 0,
     },
   },
+  emits: ['close'],
   data() {
     return {
       centerDialogVisible: true,
@@ -77,7 +78,7 @@ export default {
           isLoop,
         },
       })
-      eventBus.$emit('stopAnimation')
+      eventBus.emit('stopAnimation')
       this.handleCloseModal()
     },
   },

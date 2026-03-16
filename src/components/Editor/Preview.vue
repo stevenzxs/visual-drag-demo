@@ -33,6 +33,7 @@ export default {
       default: false,
     },
   },
+  emits: ['close'],
   data() {
     return {
       copyData: [],
@@ -40,7 +41,7 @@ export default {
   },
   computed: mapState(['componentData', 'canvasStyleData']),
   created() {
-    this.$set(this, 'copyData', deepCopy(this.componentData))
+    this.copyData = deepCopy(this.componentData)
   },
   methods: {
     getStyle,

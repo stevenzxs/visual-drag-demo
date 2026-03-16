@@ -1,6 +1,13 @@
 <template>
-  <div class="component-list" @dragstart="handleDragStart">
-    <div v-for="(item, index) in componentList" :key="index" class="list" draggable :data-index="index">
+  <div class="component-list">
+    <div
+      v-for="(item, index) in componentList"
+      :key="index"
+      class="list"
+      draggable
+      :data-index="index"
+      @dragstart="handleDragStart"
+    >
       <span v-if="item.icon.substr(0, 2) === 'el'" :class="item.icon"></span>
       <span v-else class="iconfont" :class="'icon-' + item.icon"></span>
     </div>
@@ -34,7 +41,6 @@ export default {
   grid-gap: 10px 19px;
   grid-template-columns: repeat(auto-fill, 80px);
   grid-template-rows: repeat(auto-fill, 40px);
-  transition: opacity 0.5s 0.5s;
 
   .list {
     width: 80px;
@@ -46,6 +52,8 @@ export default {
     display: flex;
     align-items: center;
     justify-content: center;
+    user-select: none;
+    -webkit-user-drag: element;
 
     &:active {
       cursor: grabbing;

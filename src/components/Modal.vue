@@ -18,6 +18,7 @@ export default {
       default: false,
     },
   },
+  emits: ['change'],
   methods: {
     hide() {
       this.$emit('change')

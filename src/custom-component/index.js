@@ -1,18 +1,47 @@
 // 在 Vue 3 中，全局组件需要在 main.js 中通过 app.component() 注册
 // 这里导出一个函数供 main.js 使用
 
-const components = ['CircleShape', 'Picture', 'VText', 'VButton', 'Group', 'RectShape', 'LineShape', 'VTable', 'VChart']
-const svgs = ['SVGStar', 'SVGTriangle']
+import VTextComponent from '@/custom-component/VText/Component'
+import VTextAttr from '@/custom-component/VText/Attr'
+import VButtonComponent from '@/custom-component/VButton/Component'
+import VButtonAttr from '@/custom-component/VButton/Attr'
+import PictureComponent from '@/custom-component/Picture/Component'
+import PictureAttr from '@/custom-component/Picture/Attr'
+import RectShapeComponent from '@/custom-component/RectShape/Component'
+import RectShapeAttr from '@/custom-component/RectShape/Attr'
+import CircleShapeComponent from '@/custom-component/CircleShape/Component'
+import CircleShapeAttr from '@/custom-component/CircleShape/Attr'
+import LineShapeComponent from '@/custom-component/LineShape/Component'
+import LineShapeAttr from '@/custom-component/LineShape/Attr'
+import GroupComponent from '@/custom-component/Group/Component'
+import GroupAttr from '@/custom-component/Group/Attr'
+import VTableComponent from '@/custom-component/VTable/Component'
+import VTableAttr from '@/custom-component/VTable/Attr'
+import VChartComponent from '@/custom-component/VChart/Component'
+import VChartAttr from '@/custom-component/VChart/Attr'
+import SVGStarComponent from '@/custom-component/svgs/SVGStar/Component'
+import SVGStarAttr from '@/custom-component/svgs/SVGStar/Attr'
+import SVGTriangleComponent from '@/custom-component/svgs/SVGTriangle/Component'
+import SVGTriangleAttr from '@/custom-component/svgs/SVGTriangle/Attr'
+
+const componentMap = {
+  VText: { component: VTextComponent, attr: VTextAttr },
+  VButton: { component: VButtonComponent, attr: VButtonAttr },
+  Picture: { component: PictureComponent, attr: PictureAttr },
+  RectShape: { component: RectShapeComponent, attr: RectShapeAttr },
+  CircleShape: { component: CircleShapeComponent, attr: CircleShapeAttr },
+  LineShape: { component: LineShapeComponent, attr: LineShapeAttr },
+  Group: { component: GroupComponent, attr: GroupAttr },
+  VTable: { component: VTableComponent, attr: VTableAttr },
+  VChart: { component: VChartComponent, attr: VChartAttr },
+  SVGStar: { component: SVGStarComponent, attr: SVGStarAttr },
+  SVGTriangle: { component: SVGTriangleComponent, attr: SVGTriangleAttr },
+}
 
 export function registerCustomComponents(app) {
-  components.forEach((key) => {
-    app.component(key, () => import(`@/custom-component/${key}/Component`))
-    app.component(`${key}Attr`, () => import(`@/custom-component/${key}/Attr`))
-  })
-
-  svgs.forEach((key) => {
-    app.component(key, () => import(`@/custom-component/svgs/${key}/Component`))
-    app.component(`${key}Attr`, () => import(`@/custom-component/svgs/${key}/Attr`))
+  Object.keys(componentMap).forEach((key) => {
+    app.component(key, componentMap[key].component)
+    app.component(`${key}Attr`, componentMap[key].attr)
   })
 }
 

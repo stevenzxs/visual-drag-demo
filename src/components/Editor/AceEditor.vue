@@ -39,6 +39,7 @@ export default {
     SearchOutline,
     CloseOutline,
   },
+  emits: ['closeEditor'],
   data() {
     return {
       editor: null,

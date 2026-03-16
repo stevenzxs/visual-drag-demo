@@ -146,9 +146,9 @@ export default {
     },
   },
   created() {
-    eventBus.$on('preview', this.preview)
-    eventBus.$on('save', this.save)
-    eventBus.$on('clearCanvas', this.clearCanvas)
+    eventBus.on('preview', this.preview)
+    eventBus.on('save', this.save)
+    eventBus.on('clearCanvas', this.clearCanvas)
 
     this.scale = this.canvasStyleData.scale
     const savedMode = JSON.parse(localStorage.getItem('isDarkMode'))

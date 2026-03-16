@@ -7,7 +7,7 @@
       :contenteditable="canEdit"
       :class="{ 'can-edit': canEdit }"
       tabindex="0"
-      :style="{ verticalAlign: element.style.verticalAlign, padding: element.style.padding + 'px' }"
+      :style="{ verticalAlign: element.style?.verticalAlign, padding: (element.style?.padding || 0) + 'px' }"
       @dblclick="setEdit"
       @paste="clearStyle"
       @mousedown="handleMousedown"
@@ -18,7 +18,7 @@
   </div>
   <div v-else class="v-text preview">
     <div
-      :style="{ verticalAlign: element.style.verticalAlign, padding: element.style.padding + 'px' }"
+      :style="{ verticalAlign: element.style?.verticalAlign, padding: (element.style?.padding || 0) + 'px' }"
       v-html="element.propValue"
     ></div>
   </div>
@@ -52,6 +52,7 @@ export default {
       default: () => {},
     },
   },
+  emits: ['input'],
   data() {
     return {
       canEdit: false,
@@ -71,12 +72,12 @@ export default {
       this.cancelRequest = request(this.request, this.element, 'propValue', 'string')
     }
 
-    eventBus.$on('componentClick', this.onComponentClick)
+    eventBus.on('componentClick', this.onComponentClick)
   },
   beforeUnmount() {
     // 组件销毁时取消请求
     this.request && this.cancelRequest()
-    eventBus.$off('componentClick', this.onComponentClick)
+    eventBus.off('componentClick', this.onComponentClick)
   },
   methods: {
     onComponentClick() {

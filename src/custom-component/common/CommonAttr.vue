@@ -23,7 +23,12 @@
               style="width: 100%"
               @update:value="setFontSize(curComponent)"
             />
-            <n-input-number v-else v-model:value="curComponent.style[key]" style="width: 100%" />
+            <n-input-number
+              v-else
+              :value="curComponent.style[key] || 0"
+              style="width: 100%"
+              @update:value="(val) => (curComponent.style[key] = val)"
+            />
           </n-form-item>
         </n-form>
       </n-collapse-item>

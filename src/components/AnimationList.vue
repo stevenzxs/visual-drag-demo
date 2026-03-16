@@ -84,13 +84,13 @@ export default {
     },
 
     previewAnimate() {
-      eventBus.$emit('runAnimation')
+      eventBus.emit('runAnimation')
     },
 
     removeAnimation(index) {
       this.$store.commit('removeAnimation', index)
       if (!this.curComponent.animations.length) {
-        eventBus.$emit('stopAnimation')
+        eventBus.emit('stopAnimation')
       }
     },
 

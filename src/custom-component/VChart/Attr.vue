@@ -60,8 +60,6 @@ import ace from 'ace-builds'
 import 'ace-builds/src-min-noconflict/theme-chrome'
 import 'ace-builds/src-min-noconflict/mode-json5'
 import CommonAttr from '@/custom-component/common/CommonAttr.vue'
-import { ChevronDownOutline } from '@vicons/ionicons5'
-
 export default {
   components: { CommonAttr },
   data() {
