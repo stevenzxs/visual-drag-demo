@@ -1,17 +1,18 @@
 <template>
   <div class="group">
     <div>
-      <component
-        :is="item.component"
-        v-for="item in propValue"
-        :id="'component' + item.id"
-        :key="item.id"
-        class="component"
-        :style="item.groupStyle"
-        :prop-value="item.propValue"
-        :element="item"
-        :request="item.request"
-      />
+      <template v-for="item in propValue" :key="item.id">
+        <component
+          :is="item.component"
+          v-if="item.component"
+          :id="'component' + item.id"
+          class="component"
+          :style="item.groupStyle"
+          :prop-value="item.propValue"
+          :element="item"
+          :request="item.request"
+        />
+      </template>
     </div>
   </div>
 </template>

@@ -27,7 +27,7 @@
     >
       <component
         :is="item.component"
-        v-if="item.component.startsWith('SVG')"
+        v-if="item.component?.startsWith('SVG')"
         :id="'component' + item.id"
         :style="getSVGStyle(item.style)"
         class="component"
@@ -38,7 +38,7 @@
 
       <component
         :is="item.component"
-        v-else-if="item.component != 'VText'"
+        v-else-if="item.component !== 'VText'"
         :id="'component' + item.id"
         class="component"
         :style="getComponentStyle(item.style)"
@@ -64,7 +64,7 @@
     <!-- 标线 -->
     <MarkLine />
     <!-- 选中区域 -->
-    <Area v-show="isShowArea" :start="start" :width="width" :height="height" />
+    <AreaComponent v-show="isShowArea" :start="start" :width="width" :height="height" />
     <!-- 选择的组件包裹层 -->
     <GroupComponentBox v-if="areaData?.components?.length" v-bind="areaData.style" />
   </div>
@@ -77,14 +77,14 @@ import { getStyle, getComponentRotatedStyle, getShapeStyle, getSVGStyle, getCanv
 import { $, isPreventDrop } from '@/utils/utils'
 import ContextMenu from './ContextMenu'
 import MarkLine from './MarkLine'
-import Area from './Area'
+import AreaComponent from './Area'
 import GroupComponentBox from './GroupComponentBox'
 import eventBus from '@/utils/eventBus'
 import Grid from './Grid'
 import { changeStyleWithScale } from '@/utils/translate'
 
 export default {
-  components: { Shape, ContextMenu, MarkLine, Area, Grid, GroupComponentBox },
+  components: { Shape, ContextMenu, MarkLine, AreaComponent, Grid, GroupComponentBox },
   props: {
     isEdit: {
       type: Boolean,

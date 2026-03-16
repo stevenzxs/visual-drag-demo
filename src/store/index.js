@@ -1,5 +1,4 @@
-import Vue from 'vue'
-import Vuex from 'vuex'
+import { createStore } from 'vuex'
 import animation from './animation'
 import compose from './compose'
 import contextmenu from './contextmenu'
@@ -9,8 +8,6 @@ import layer from './layer'
 import snapshot from './snapshot'
 import lock from './lock'
 import align from './align'
-
-Vue.use(Vuex)
 
 const data = {
   state: {
@@ -116,7 +113,7 @@ const data = {
     },
 
     setComponentData(state, componentData = []) {
-      Vue.set(state, 'componentData', componentData)
+      state.componentData = componentData
     },
 
     addComponent(state, { component, index }) {
@@ -144,4 +141,4 @@ const data = {
   },
 }
 
-export default new Vuex.Store(data)
+export default createStore(data)

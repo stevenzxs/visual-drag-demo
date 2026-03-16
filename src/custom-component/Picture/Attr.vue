@@ -1,14 +1,14 @@
 <template>
   <div class="attr-list">
     <CommonAttr></CommonAttr>
-    <el-form>
-      <el-form-item label="镜像翻转">
+    <n-form>
+      <n-form-item label="镜像翻转">
         <div style="clear: both">
-          <el-checkbox v-model="curComponent.propValue.flip.horizontal" label="horizontal">水平翻转</el-checkbox>
-          <el-checkbox v-model="curComponent.propValue.flip.vertical" label="vertical">垂直翻转</el-checkbox>
+          <n-checkbox v-model:checked="curComponent.propValue.flip.horizontal">水平翻转</n-checkbox>
+          <n-checkbox v-model:checked="curComponent.propValue.flip.vertical">垂直翻转</n-checkbox>
         </div>
-      </el-form-item>
-    </el-form>
+      </n-form-item>
+    </n-form>
   </div>
 </template>
 

@@ -2,7 +2,7 @@
   <div @click="onClick" @mouseenter="onMouseEnter">
     <component
       :is="config.component"
-      v-if="config.component.startsWith('SVG')"
+      v-if="config.component?.startsWith('SVG')"
       ref="component"
       class="component"
       :style="getSVGStyle(config.style)"

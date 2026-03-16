@@ -67,7 +67,7 @@ export default {
         component: groupComponent,
       })
 
-      eventBus.$emit('hideArea')
+      eventBus.emit('hideArea')
 
       store.commit('batchDeleteComponent', areaData.components)
       store.commit('setCurComponent', {

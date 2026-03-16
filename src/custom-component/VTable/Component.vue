@@ -45,7 +45,7 @@ export default {
       this.cancelRequest = request(this.request, this.propValue, 'data')
     }
   },
-  beforeDestroy() {
+  beforeUnmount() {
     this.request && this.cancelRequest()
   },
 }

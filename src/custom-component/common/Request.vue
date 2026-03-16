@@ -1,50 +1,50 @@
 <template>
-  <el-collapse-item title="数据来源（预览生效）" name="request" class="request-container">
-    <el-form>
-      <el-form-item label="请求地址">
-        <el-input v-model.trim="request.url" @blur="validateURL">
-          <template slot="prepend">HTTPS://</template>
-        </el-input>
-      </el-form-item>
-      <el-form-item label="请求方法">
-        <el-select v-model="request.method">
-          <el-option v-for="item in methodOptions" :key="item" :label="item" :value="item"> </el-option>
-        </el-select>
-      </el-form-item>
-      <el-form-item label="请求参数">
-        <el-select v-model="request.paramType" placeholder="参数类型" @change="onChnage">
-          <el-option v-for="item in dataOptions" :key="item" :label="item" :value="item"> </el-option>
-        </el-select>
+  <n-collapse-item title="数据来源（预览生效）" name="request" class="request-container">
+    <n-form>
+      <n-form-item label="请求地址">
+        <n-input v-model:value="request.url" @blur="validateURL">
+          <template #prefix>HTTPS://</template>
+        </n-input>
+      </n-form-item>
+      <n-form-item label="请求方法">
+        <n-select v-model:value="request.method">
+          <n-option v-for="item in methodOptions" :key="item" :label="item" :value="item"></n-option>
+        </n-select>
+      </n-form-item>
+      <n-form-item label="请求参数">
+        <n-select v-model:value="request.paramType" placeholder="参数类型" @update:value="onChange">
+          <n-option v-for="item in dataOptions" :key="item" :label="item" :value="item"></n-option>
+        </n-select>
         <div v-if="request.paramType === 'array'" class="param-container">
           <p>数据项</p>
           <div v-for="(item, index) in request.data" :key="index" class="div-delete">
-            <el-input v-model="request.data[index]" placeholder="请输入参数值"></el-input>
+            <n-input v-model:value="request.data[index]" placeholder="请输入参数值"></n-input>
             <span class="iconfont icon-shanchu" @click="deleteData(index)"></span>
           </div>
 
-          <el-button @click="addArrayData">添加</el-button>
+          <n-button @click="addArrayData">添加</n-button>
         </div>
         <div v-else-if="request.paramType === 'string' || request.paramType === 'object'" class="param-container">
           <p>数据项</p>
           <div v-for="(item, index) in request.data" :key="index" class="param-object-container">
-            <el-input v-model="item[0]" placeholder="参数名"></el-input>
-            <el-input v-model="item[1]" placeholder="参数值"></el-input>
+            <n-input v-model:value="item[0]" placeholder="参数名"></n-input>
+            <n-input v-model:value="item[1]" placeholder="参数值"></n-input>
             <span class="iconfont icon-shanchu" @click="deleteData(index)"></span>
           </div>
-          <el-button @click="addData">添加</el-button>
+          <n-button @click="addData">添加</n-button>
         </div>
-      </el-form-item>
-      <el-form-item label="定时触发">
-        <el-switch v-model="request.series"></el-switch>
+      </n-form-item>
+      <n-form-item label="定时触发">
+        <n-switch v-model:value="request.series"></n-switch>
         <template v-if="request.series">
           <p>触发间隔（毫秒）</p>
-          <el-input v-model="request.time" type="number"></el-input>
+          <n-input v-model:value="request.time" type="number"></n-input>
           <p>触发次数（0 为无限）</p>
-          <el-input v-model="request.requestCount" type="number"></el-input>
+          <n-input v-model:value="request.requestCount" type="number"></n-input>
         </template>
-      </el-form-item>
-    </el-form>
-  </el-collapse-item>
+      </n-form-item>
+    </n-form>
+  </n-collapse-item>
 </template>
 
 <script>
@@ -75,7 +75,7 @@ export default {
       this.request.data.splice(index, 1)
     },
 
-    onChnage() {
+    onChange() {
       if (this.request.paramType === 'array') {
         this.request.data = ['']
       } else {
@@ -86,7 +86,7 @@ export default {
     validateURL() {
       const url = this.request.url
       if ((url && /^\d+$/.test(url)) || !urlRE.test(getURL(url))) {
-        this.$message.error('请输入正确的 URL')
+        window.$message.error('请输入正确的 URL')
       }
     },
   },
@@ -98,7 +98,7 @@ export default {
   .param-container {
     margin-top: 10px;
 
-    .el-button {
+    .n-button {
       margin-top: 10px;
     }
 
@@ -108,11 +108,11 @@ export default {
       justify-content: space-between;
       margin-bottom: 4px;
 
-      .el-input {
+      .n-input {
         width: 98px;
       }
 
-      .el-button {
+      .n-button {
         margin: 0;
         margin-left: 8px;
       }
@@ -124,7 +124,7 @@ export default {
       justify-content: space-between;
       margin-bottom: 4px;
 
-      .el-button {
+      .n-button {
         margin: 0;
         margin-left: 8px;
       }

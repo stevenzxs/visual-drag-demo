@@ -1,29 +1,34 @@
 <template>
-  <el-dialog
+  <n-modal
+    v-model:show="centerDialogVisible"
     :title="`${config.label} 动画配置`"
-    :visible="centerDialogVisible"
-    width="30%"
-    center
-    @close="handleCloseModal"
+    preset="card"
+    style="width: 30%"
+    :mask-closable="false"
+    @update:show="handleCloseModal"
   >
     <div class="time">
-      动画时长：<el-input-number
-        v-model="config.animationTime"
-        controls-position="right"
+      动画时长：<n-input-number
+        v-model:value="config.animationTime"
         :min="0.1"
         :precision="2"
         :step="0.01"
+        style="width: 150px"
       />
     </div>
     <div class="loop">
-      是否循环：<el-switch v-model="config.isLoop" active-text="是" inactive-text="否" :disabled="isDisabled">
-      </el-switch>
+      是否循环：<n-switch v-model:value="config.isLoop" :disabled="isDisabled">
+        <template #checked>是</template>
+        <template #unchecked>否</template>
+      </n-switch>
     </div>
-    <span slot="footer" class="dialog-footer">
-      <el-button @click="handleCloseModal">取 消</el-button>
-      <el-button type="primary" @click="handleSaveSetting">确 定</el-button>
-    </span>
-  </el-dialog>
+    <template #footer>
+      <n-space justify="end">
+        <n-button @click="handleCloseModal">取 消</n-button>
+        <n-button type="primary" @click="handleSaveSetting">确 定</n-button>
+      </n-space>
+    </template>
+  </n-modal>
 </template>
 
 <script>

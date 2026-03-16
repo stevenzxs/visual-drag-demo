@@ -73,7 +73,7 @@ export default {
 
     eventBus.$on('componentClick', this.onComponentClick)
   },
-  beforeDestroy() {
+  beforeUnmount() {
     // 组件销毁时取消请求
     this.request && this.cancelRequest()
     eventBus.$off('componentClick', this.onComponentClick)

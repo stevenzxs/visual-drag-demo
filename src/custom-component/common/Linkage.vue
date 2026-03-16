@@ -1,52 +1,52 @@
 <template>
-  <el-collapse-item title="组件联动（预览生效）" name="linkage" class="linkage-container">
-    <el-form>
+  <n-collapse-item title="组件联动（预览生效）" name="linkage" class="linkage-container">
+    <n-form>
       <div v-for="(item, index) in linkage.data" :key="index" class="linkage-component">
         <div class="div-guanbi" @click="deleteLinkageData(index)">
           <span class="iconfont icon-guanbi"></span>
         </div>
-        <el-select v-model="item.id" placeholder="请选择联动组件" class="testtest">
-          <el-option
+        <n-select v-model:value="item.id" placeholder="请选择联动组件" class="testtest">
+          <n-option
             v-for="(component, i) in componentData"
             :key="component.id"
             :value="component.id"
             :label="component.label"
           >
-            <div @mouseenter="onEnter(i)" @mouseout="onOut(i)">{{ component.label }}</div>
-          </el-option>
-        </el-select>
-        <el-select v-model="item.event" placeholder="请选择监听事件">
-          <el-option v-for="e in eventOptions" :key="e.value" :value="e.value" :label="e.label"></el-option>
-        </el-select>
+            <div @mouseenter="onEnter(i)" @mouseleave="onOut(i)">{{ component.label }}</div>
+          </n-option>
+        </n-select>
+        <n-select v-model:value="item.event" placeholder="请选择监听事件">
+          <n-option v-for="e in eventOptions" :key="e.value" :value="e.value" :label="e.label"></n-option>
+        </n-select>
         <p>事件触发时，当前组件要修改的属性</p>
         <div v-for="(e, i) in item.style" :key="i" class="attr-container">
-          <el-select v-model="e.key" @change="e.value = ''">
-            <el-option
+          <n-select v-model:value="e.key" @update:value="e.value = ''">
+            <n-option
               v-for="attr in Object.keys(curComponent.style)"
               :key="attr"
               :value="attr"
               :label="styleMap[attr]"
-            ></el-option>
-          </el-select>
-          <el-color-picker v-if="isIncludesColor(e.key)" v-model="e.value" show-alpha></el-color-picker>
-          <el-select v-else-if="selectKey.includes(e.key)" v-model="e.value">
-            <el-option
+            ></n-option>
+          </n-select>
+          <n-color-picker v-if="isIncludesColor(e.key)" v-model:value="e.value" show-alpha></n-color-picker>
+          <n-select v-else-if="selectKey.includes(e.key)" v-model:value="e.value">
+            <n-option
               v-for="option in optionMap[e.key]"
               :key="option.value"
               :label="option.label"
               :value="option.value"
-            ></el-option>
-          </el-select>
-          <el-input v-else v-model.number="e.value" type="number" placeholder="请输入" />
+            ></n-option>
+          </n-select>
+          <n-input-number v-else v-model:value="e.value" placeholder="请输入" style="width: 97px" />
           <span class="iconfont icon-shanchu" @click="deleteData(item.style, i)"></span>
         </div>
-        <el-button @click="addAttr(item.style)">添加属性</el-button>
+        <n-button @click="addAttr(item.style)">添加属性</n-button>
       </div>
-      <el-button style="margin-bottom: 10px" @click="addComponent">添加组件</el-button>
+      <n-button style="margin-bottom: 10px" @click="addComponent">添加组件</n-button>
       <p>过渡时间（秒）</p>
-      <el-input v-model="linkage.duration" class="input-duration" placeholder="请输入"></el-input>
-    </el-form>
-  </el-collapse-item>
+      <n-input v-model:value="linkage.duration" class="input-duration" placeholder="请输入"></n-input>
+    </n-form>
+  </n-collapse-item>
 </template>
 
 <script>
@@ -146,7 +146,7 @@ export default {
     }
   }
 
-  .el-select {
+  .n-select {
     margin-bottom: 10px;
   }
 
@@ -156,11 +156,11 @@ export default {
     justify-content: space-between;
     margin: 10px 0;
 
-    .el-select {
+    .n-select {
       margin-bottom: 0;
     }
 
-    & > div {
+    > div {
       width: 97px;
     }
 

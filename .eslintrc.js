@@ -4,7 +4,7 @@ module.exports = {
     node: true,
   },
   ignorePatterns: ['iconfont.js'],
-  extends: ['plugin:vue/recommended', '@vue/airbnb', 'plugin:prettier/recommended'],
+  extends: ['plugin:vue/vue3-recommended', 'plugin:prettier/recommended'],
   parserOptions: {
     parser: '@babel/eslint-parser',
   },

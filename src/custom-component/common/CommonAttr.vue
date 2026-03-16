@@ -1,31 +1,35 @@
 <template>
-  <div class="v-common-attr" @mousedown="setInitial(curComponent.style)">
-    <el-collapse v-model="activeName" accordion @change="onChange">
-      <el-collapse-item title="通用样式" name="style">
-        <el-form>
-          <el-form-item v-for="({ key, label }, index) in styleKeys" :key="index" :label="label">
-            <el-color-picker v-if="isIncludesColor(key)" v-model="curComponent.style[key]" show-alpha></el-color-picker>
-            <el-select v-else-if="selectKey.includes(key)" v-model="curComponent.style[key]">
-              <el-option
+  <div v-if="curComponent" class="v-common-attr" @mousedown="setInitial(curComponent.style)">
+    <n-collapse v-model:expanded-names="activeNames" accordion @update:expanded-names="onChange">
+      <n-collapse-item title="通用样式" name="style">
+        <n-form>
+          <n-form-item v-for="({ key, label }, index) in styleKeys" :key="index" :label="label">
+            <n-color-picker
+              v-if="isIncludesColor(key)"
+              v-model:value="curComponent.style[key]"
+              show-alpha
+            ></n-color-picker>
+            <n-select v-else-if="selectKey.includes(key)" v-model:value="curComponent.style[key]">
+              <n-option
                 v-for="item in optionMap[key]"
                 :key="item.value"
                 :label="item.label"
                 :value="item.value"
-              ></el-option>
-            </el-select>
-            <el-input
-              v-else-if="key == 'fontSize' && curComponent.component == 'VText'"
-              v-model.number="curComponent.style[key]"
-              type="number"
-              @input="setFontSize(curComponent)"
+              ></n-option>
+            </n-select>
+            <n-input-number
+              v-else-if="key == 'fontSize' && curComponent?.component == 'VText'"
+              v-model:value="curComponent.style[key]"
+              style="width: 100%"
+              @update:value="setFontSize(curComponent)"
             />
-            <el-input v-else v-model.number="curComponent.style[key]" type="number" />
-          </el-form-item>
-        </el-form>
-      </el-collapse-item>
-      <Request v-if="curComponent.request"></Request>
-      <Linkage v-if="curComponent.linkage"></Linkage>
-    </el-collapse>
+            <n-input-number v-else v-model:value="curComponent.style[key]" style="width: 100%" />
+          </n-form-item>
+        </n-form>
+      </n-collapse-item>
+      <Request v-if="curComponent?.request"></Request>
+      <Linkage v-if="curComponent?.linkage"></Linkage>
+    </n-collapse>
   </div>
 </template>
 
@@ -51,7 +55,7 @@ export default {
       borderStyleOptions,
       verticalAlignOptions,
       selectKey,
-      activeName: '',
+      activeNames: [],
     }
   },
   computed: {
@@ -69,11 +73,11 @@ export default {
   },
   watch: {
     curComponent() {
-      this.activeName = this.curComponent.collapseName
+      this.activeNames = this.curComponent.collapseName ? [this.curComponent.collapseName] : []
     },
   },
   created() {
-    this.activeName = this.curComponent.collapseName
+    this.activeNames = this.curComponent.collapseName ? [this.curComponent.collapseName] : []
   },
   methods: {
     setInitial(style) {
@@ -90,8 +94,8 @@ export default {
       this.$store.commit('setShapeStyle', this.curComponent.style)
       this.$store.commit('recordSnapshot')
     },
-    onChange() {
-      this.curComponent.collapseName = this.activeName
+    onChange(names) {
+      this.curComponent.collapseName = names[0]
     },
 
     isIncludesColor(str) {
@@ -103,7 +107,7 @@ export default {
 
 <style lang="scss">
 .v-common-attr {
-  .el-input-group__prepend {
+  .n-input__prefix {
     padding: 0 10px;
   }
 }

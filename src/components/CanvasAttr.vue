@@ -1,12 +1,12 @@
 <template>
   <div class="attr-container">
     <p class="title">画布属性</p>
-    <el-form style="padding: 20px">
-      <el-form-item v-for="(key, index) in Object.keys(options)" :key="index" :label="options[key]">
-        <el-color-picker v-if="isIncludesColor(key)" v-model="canvasStyleData[key]" show-alpha></el-color-picker>
-        <el-input v-else v-model.number="canvasStyleData[key]" type="number" />
-      </el-form-item>
-    </el-form>
+    <n-form style="padding: 20px">
+      <n-form-item v-for="(key, index) in Object.keys(options)" :key="index" :label="options[key]">
+        <n-color-picker v-if="isIncludesColor(key)" v-model:value="canvasStyleData[key]" show-alpha></n-color-picker>
+        <n-input-number v-else v-model:value="canvasStyleData[key]" style="width: 100%" />
+      </n-form-item>
+    </n-form>
   </div>
 </template>
 

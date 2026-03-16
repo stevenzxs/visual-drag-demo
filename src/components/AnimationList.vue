@@ -1,21 +1,29 @@
 <template>
   <div class="animation-list">
     <div class="div-animation">
-      <el-button @click="isShowAnimation = true">添加动画</el-button>
-      <el-button @click="previewAnimate">预览动画</el-button>
+      <n-button @click="isShowAnimation = true">添加动画</n-button>
+      <n-button @click="previewAnimate">预览动画</n-button>
       <div>
-        <el-tag v-for="(tag, index) in curComponent.animations" :key="index" closable @close="removeAnimation(index)">
+        <n-tag
+          v-for="(tag, index) in curComponent.animations"
+          :key="index"
+          closable
+          @close="removeAnimation(index)"
+          @click="handleAnimationSetting(index)"
+        >
           {{ tag.label }}
-          <i class="cursor el-icon-setting" @click="handleAnimationSetting(index)"></i>
-        </el-tag>
+          <template #icon>
+            <n-icon><SettingsOutline /></n-icon>
+          </template>
+        </n-tag>
       </div>
     </div>
 
     <!-- 选择动画 -->
     <Modal v-model="isShowAnimation">
-      <el-tabs v-model="animationActiveName">
-        <el-tab-pane v-for="item in animationClassData" :key="item.label" :label="item.label" :name="item.label">
-          <el-scrollbar class="animate-container">
+      <n-tabs v-model:value="animationActiveName">
+        <n-tab-pane v-for="item in animationClassData" :key="item.label" :name="item.label" :tab="item.label">
+          <n-scrollbar class="animate-container">
             <div
               v-for="animate in item.children"
               :ref="animate.value"
@@ -28,9 +36,9 @@
                 {{ animate.label }}
               </div>
             </div>
-          </el-scrollbar>
-        </el-tab-pane>
-      </el-tabs>
+          </n-scrollbar>
+        </n-tab-pane>
+      </n-tabs>
     </Modal>
     <!-- 编辑动画配置 -->
     <AnimationSettingModal
@@ -42,6 +50,7 @@
 </template>
 
 <script>
+import { SettingsOutline } from '@vicons/ionicons5'
 import Modal from '@/components/Modal'
 import eventBus from '@/utils/eventBus'
 import animationClassData from '@/utils/animationClassData'
@@ -50,7 +59,11 @@ import runAnimation from '@/utils/runAnimation'
 import AnimationSettingModal from './AnimationSettingModal.vue'
 
 export default {
-  components: { Modal, AnimationSettingModal },
+  components: {
+    Modal,
+    AnimationSettingModal,
+    SettingsOutline,
+  },
   data() {
     return {
       isShowAnimation: false,
@@ -77,7 +90,6 @@ export default {
     removeAnimation(index) {
       this.$store.commit('removeAnimation', index)
       if (!this.curComponent.animations.length) {
-        // 清空动画数据，停止运动
         eventBus.$emit('stopAnimation')
       }
     },
@@ -93,7 +105,6 @@ export default {
       animate.pending = true
       await runAnimation(this.$refs[animate.value][0], [animate])
 
-      // 防止无限触发同一元素的动画
       setTimeout(() => {
         animate.pending = false
       }, 100)
@@ -115,15 +126,16 @@ export default {
       margin-top: 20px;
     }
 
-    .el-tag {
+    .n-tag {
       display: block;
       width: 50%;
       margin: auto;
       margin-bottom: 10px;
+      cursor: pointer;
     }
   }
 
-  .el-scrollbar__view {
+  .n-scrollbar-container {
     display: flex;
     align-items: center;
     flex-wrap: wrap;

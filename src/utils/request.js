@@ -1,5 +1,3 @@
-import { Message } from 'element-ui'
-
 export const urlRE = /(https?):\/\/[-A-Za-z0-9+&@#/%?=~_|!:,.;]+[-A-Za-z0-9+&@#/%=~_|]/
 
 function request(options) {
@@ -78,7 +76,11 @@ export default function requestWarpper(options, obj, key, responseType = 'object
             obj[key] = data
           }
         })
-        .catch((err) => Message.error(err?.message || err))
+        .catch((err) => {
+          if (window.$message) {
+            window.$message.error(err?.message || err)
+          }
+        })
     } else {
       timer = setInterval(() => {
         if (options.requestCount != 0 && options.requestCount <= count) {
@@ -95,7 +97,11 @@ export default function requestWarpper(options, obj, key, responseType = 'object
               obj[key] = data
             }
           })
-          .catch((err) => Message.error(err?.message || err))
+          .catch((err) => {
+            if (window.$message) {
+              window.$message.error(err?.message || err)
+            }
+          })
       }, options.time)
     }
   }

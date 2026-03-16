@@ -1,3 +1,3 @@
-import Vue from 'vue'
+import mitt from 'mitt'
 // 用于监听、触发事件
-export default new Vue()
+export default mitt()

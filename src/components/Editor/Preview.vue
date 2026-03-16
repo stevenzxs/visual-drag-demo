@@ -1,7 +1,7 @@
 <template>
   <div ref="container" class="bg">
-    <el-button v-if="!isScreenshot" class="close" @click="close">关闭</el-button>
-    <el-button v-else class="close" @click="htmlToImage">确定</el-button>
+    <n-button v-if="!isScreenshot" class="close" @click="close">关闭</n-button>
+    <n-button v-else class="close" @click="htmlToImage">确定</n-button>
     <div class="canvas-container">
       <div
         class="canvas"

@@ -1,41 +1,41 @@
 <template>
   <div class="event-list">
     <div class="div-events">
-      <el-button @click="isShowEvent = true">添加事件</el-button>
+      <n-button @click="isShowEvent = true">添加事件</n-button>
       <div>
-        <el-tag v-for="event in Object.keys(curComponent.events)" :key="event" closable @close="removeEvent(event)">
+        <n-tag v-for="event in Object.keys(curComponent.events)" :key="event" closable @close="removeEvent(event)">
           {{ event }}
-        </el-tag>
+        </n-tag>
       </div>
     </div>
 
     <!-- 选择事件 -->
     <Modal v-model="isShowEvent">
-      <el-tabs v-model="eventActiveName">
-        <el-tab-pane
+      <n-tabs v-model:value="eventActiveName">
+        <n-tab-pane
           v-for="item in eventList"
           :key="item.key"
-          :label="item.label"
+          :tab="item.label"
           :name="item.key"
           style="padding: 40px 20px 0"
         >
-          <el-input
+          <n-input
             v-if="item.key == 'redirect'"
-            v-model="item.param"
+            v-model:value="item.param"
             type="textarea"
             placeholder="请输入完整的 URL"
-            @keydown.native.stop
+            @keydown.stop
           />
-          <el-input
+          <n-input
             v-if="item.key == 'alert'"
-            v-model="item.param"
+            v-model:value="item.param"
             type="textarea"
             placeholder="请输入要 alert 的内容"
-            @keydown.native.stop
+            @keydown.stop
           />
-          <el-button style="margin-top: 20px" @click="addEvent(item.key, item.param)">确定</el-button>
-        </el-tab-pane>
-      </el-tabs>
+          <n-button style="margin-top: 20px" @click="addEvent(item.key, item.param)">确定</n-button>
+        </n-tab-pane>
+      </n-tabs>
     </Modal>
   </div>
 </template>
@@ -75,12 +75,12 @@ export default {
     text-align: center;
     padding: 0 20px;
 
-    .el-button {
+    .n-button {
       display: inline-block;
       margin-bottom: 10px;
     }
 
-    .el-tag {
+    .n-tag {
       display: block;
       width: 50%;
       margin: auto;

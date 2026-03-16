@@ -120,11 +120,11 @@ function decompose() {
 }
 
 function save() {
-  eventBus.$emit('save')
+  eventBus.emit('save')
 }
 
 function preview() {
-  eventBus.$emit('preview')
+  eventBus.emit('preview')
 }
 
 function deleteComponent() {
@@ -135,7 +135,7 @@ function deleteComponent() {
 }
 
 function clearCanvas() {
-  eventBus.$emit('clearCanvas')
+  eventBus.emit('clearCanvas')
 }
 
 function lock() {

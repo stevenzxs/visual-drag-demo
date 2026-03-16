@@ -8,13 +8,14 @@
         <ComponentList />
         <RealTimeComponentList />
       </section>
-      <el-button
-        title="show-list-btn"
-        class="btn show-list left-btn"
-        :icon="leftList ? 'el-icon-arrow-left' : 'el-icon-arrow-right'"
-        @click="isShowLeft"
-      >
-      </el-button>
+      <n-button title="show-list-btn" class="btn show-list left-btn" @click="isShowLeft">
+        <template #icon>
+          <n-icon>
+            <ChevronBack v-if="leftList" />
+            <ChevronForward v-else />
+          </n-icon>
+        </template>
+      </n-button>
       <!-- 中间画布 -->
       <section class="center" :style="rightList ? 'margin-right:288px' : 'margin-right:10px'">
         <div
@@ -29,31 +30,33 @@
       </section>
       <!-- 右侧属性列表 -->
       <section :class="rightList ? 'right active' : 'right inactive'">
-        <el-tabs v-if="curComponent" v-model="activeName">
-          <el-tab-pane label="属性" name="attr">
-            <component :is="curComponent.component + 'Attr'" />
-          </el-tab-pane>
-          <el-tab-pane label="动画" name="animation" style="padding-top: 20px">
+        <n-tabs v-if="curComponent" v-model:value="activeName">
+          <n-tab-pane name="attr" tab="属性">
+            <component :is="curComponent.component + 'Attr'" v-if="curComponent?.component" />
+          </n-tab-pane>
+          <n-tab-pane name="animation" tab="动画" style="padding-top: 20px">
             <AnimationList />
-          </el-tab-pane>
-          <el-tab-pane label="事件" name="events" style="padding-top: 20px">
+          </n-tab-pane>
+          <n-tab-pane name="events" tab="事件" style="padding-top: 20px">
             <EventList />
-          </el-tab-pane>
-        </el-tabs>
+          </n-tab-pane>
+        </n-tabs>
         <CanvasAttr v-else></CanvasAttr>
       </section>
-      <el-button
-        title="show-list-btn"
-        class="btn show-list right-btn"
-        :icon="rightList ? 'el-icon-arrow-right' : 'el-icon-arrow-left'"
-        @click="isShowRight"
-      >
-      </el-button>
+      <n-button title="show-list-btn" class="btn show-list right-btn" @click="isShowRight">
+        <template #icon>
+          <n-icon>
+            <ChevronForward v-if="rightList" />
+            <ChevronBack v-else />
+          </n-icon>
+        </template>
+      </n-button>
     </main>
   </div>
 </template>
 
 <script>
+import { ChevronBack, ChevronForward } from '@vicons/ionicons5'
 import Editor from '@/components/Editor/index'
 import ComponentList from '@/components/ComponentList' // 左侧列表组件
 import AnimationList from '@/components/AnimationList' // 右侧动画列表
@@ -70,7 +73,17 @@ import { changeComponentSizeWithScale } from '@/utils/changeComponentsSizeWithSc
 import { setDefaultcomponentData } from '@/store/snapshot'
 
 export default {
-  components: { Editor, ComponentList, AnimationList, EventList, Toolbar, RealTimeComponentList, CanvasAttr },
+  components: {
+    Editor,
+    ComponentList,
+    AnimationList,
+    EventList,
+    Toolbar,
+    RealTimeComponentList,
+    CanvasAttr,
+    ChevronBack,
+    ChevronForward,
+  },
   data() {
     return {
       activeName: 'attr',
@@ -227,10 +240,10 @@ export default {
         color: var(--text-color);
       }
 
-      & > div {
+      > div {
         overflow: auto;
 
-        &:first-child {
+        > :first-child {
           border-bottom: 1px solid var(--border-color);
         }
       }
@@ -273,34 +286,35 @@ export default {
       transition: all 0.3s;
       background-color: var(--main-bg-color);
 
-      .el-select {
+      .n-select {
         width: 100%;
       }
 
-      .el-form-item__label {
+      .n-form-item-label {
         color: var(--text-color);
       }
 
-      .el-tabs__item.is-top {
+      .n-tabs-tab {
         color: var(--text-color);
 
-        &.is-active {
+        &.n-tabs-tab--active {
           color: var(--actived-text-color);
         }
       }
 
-      .el-input__inner {
-        background-color: var(--placeholder-bg-color);
-        color: var(--text-color);
-        border-color: var(--border-color);
-      }
-
-      textarea.el-textarea__inner {
+      .n-input .n-input__input-el,
+      .n-input .n-input__textarea-el {
         background-color: var(--placeholder-bg-color);
         color: var(--text-color);
       }
 
-      .el-select-dropdown__item {
+      .n-input {
+        background-color: var(--placeholder-bg-color);
+        color: var(--text-color);
+        --n-border-color: var(--border-color);
+      }
+
+      .n-select-dropdown__option {
         color: var(--text-color);
       }
 
@@ -353,31 +367,31 @@ export default {
     padding: 10px;
   }
 
-  .el-collapse {
-    border-color: var(--border-color);
+  .n-collapse {
+    --n-divider-color: var(--border-color);
   }
 
-  .el-collapse-item__header,
-  .el-collapse-item__wrap {
+  .n-collapse-item__header,
+  .n-collapse-item__content {
     border-color: var(--border-color);
     background-color: var(--main-bg-color);
     color: var(--text-color);
   }
 
-  .el-collapse-item__header.is-active {
+  .n-collapse-item__header--active {
     border-bottom-color: transparent !important;
   }
 
-  .el-tabs__item {
+  .n-tabs-tab {
     color: var(--text-color);
   }
 
   .animation-list {
-    .el-tabs.el-tabs--top {
+    .n-tabs.n-tabs--top {
       background-color: var(--main-bg-color);
     }
 
-    .el-scrollbar__view {
+    .n-scrollbar-container {
       margin-top: 30px;
     }
   }

@@ -1,41 +1,57 @@
 <template>
   <div class="attr">
     <CommonAttr></CommonAttr>
-    <el-form>
-      <el-form-item label="标题">
-        <el-switch v-model="option.title.show" active-text="显示标题"> </el-switch>
-        <el-input v-model="option.title.text" placeholder="请输入内容"> </el-input>
-      </el-form-item>
-      <el-form-item label="工具提示">
-        <el-switch v-model="option.tooltip.show" active-text="显示提示"> </el-switch>
-      </el-form-item>
-      <el-form-item label="图例">
-        <el-switch v-model="option.legend.show" active-text="显示图例"> </el-switch>
-      </el-form-item>
-      <el-form-item label="横坐标">
-        <el-switch v-model="option.xAxis.show" active-text="显示横坐标"> </el-switch>
-      </el-form-item>
-      <el-form-item>
-        <el-dropdown>
-          <span class="el-dropdown-link"> 更换图表类型<i class="el-icon-arrow-down el-icon--right"></i> </span>
-          <el-dropdown-menu slot="dropdown">
-            <span v-for="(chart, index) in charts" :key="index" @click="selectchart(chart.title)">
-              <el-dropdown-item>{{ chart.name }}</el-dropdown-item>
-            </span>
-          </el-dropdown-menu>
-        </el-dropdown>
-      </el-form-item>
-      <el-form-item label="静态数据源">
-        <el-button @click="openStaticWinbox">修改数据</el-button>
-      </el-form-item>
-    </el-form>
+    <n-form>
+      <n-form-item label="标题">
+        <n-switch v-model:value="option.title.show">
+          <template #checked>显示标题</template>
+          <template #unchecked>隐藏标题</template>
+        </n-switch>
+        <n-input v-model:value="option.title.text" placeholder="请输入内容" style="margin-top: 8px"> </n-input>
+      </n-form-item>
+      <n-form-item label="工具提示">
+        <n-switch v-model:value="option.tooltip.show">
+          <template #checked>显示提示</template>
+          <template #unchecked>隐藏提示</template>
+        </n-switch>
+      </n-form-item>
+      <n-form-item label="图例">
+        <n-switch v-model:value="option.legend.show">
+          <template #checked>显示图例</template>
+          <template #unchecked>隐藏图例</template>
+        </n-switch>
+      </n-form-item>
+      <n-form-item label="横坐标">
+        <n-switch v-model:value="option.xAxis.show">
+          <template #checked>显示横坐标</template>
+          <template #unchecked>隐藏横坐标</template>
+        </n-switch>
+      </n-form-item>
+      <n-form-item>
+        <n-dropdown :options="chartOptions" @select="selectChart">
+          <n-button>
+            更换图表类型
+            <template #icon>
+              <n-icon>
+                <ChevronDownOutline />
+              </n-icon>
+            </template>
+          </n-button>
+        </n-dropdown>
+      </n-form-item>
+      <n-form-item label="静态数据源">
+        <n-button @click="openStaticDialog">修改数据</n-button>
+      </n-form-item>
+    </n-form>
 
-    <el-dialog title="数据修改" :visible.sync="dialogVisible" width="75%">
+    <n-modal v-model:show="dialogVisible" title="数据修改" preset="card" style="width: 75%">
       <div ref="ace" class="ace"></div>
-      <span slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="updatedata">更新数据</el-button>
-      </span>
-    </el-dialog>
+      <template #footer>
+        <n-space justify="end">
+          <n-button type="primary" @click="updatedata">更新数据</n-button>
+        </n-space>
+      </template>
+    </n-modal>
   </div>
 </template>
 
@@ -44,24 +60,25 @@ import ace from 'ace-builds'
 import 'ace-builds/src-min-noconflict/theme-chrome'
 import 'ace-builds/src-min-noconflict/mode-json5'
 import CommonAttr from '@/custom-component/common/CommonAttr.vue'
+import { ChevronDownOutline } from '@vicons/ionicons5'
 
 export default {
   components: { CommonAttr },
   data() {
     return {
       dialogVisible: false,
-      charts: [
+      chartOptions: [
         {
-          title: 'bar',
-          name: '柱状图',
+          key: 'bar',
+          label: '柱状图',
         },
         {
-          title: 'scatter',
-          name: '散点图',
+          key: 'scatter',
+          label: '散点图',
         },
         {
-          title: 'line',
-          name: '折线图',
+          key: 'line',
+          label: '折线图',
         },
       ],
     }
@@ -75,7 +92,7 @@ export default {
     },
   },
   methods: {
-    openStaticWinbox() {
+    openStaticDialog() {
       this.dialogVisible = !this.dialogVisible
       this.$nextTick(() => {
         ace.config.set('basePath', 'https://cdnjs.cloudflare.com/ajax/libs/ace/1.4.14/')
@@ -110,12 +127,12 @@ export default {
       let ArrXAxis = this.findstring(str.substr(str.indexOf(']') + 1), '[', ']')
       this.curComponent.propValue.option.series.data = JSON.parse(Arrdata)
       this.curComponent.propValue.option.xAxis.data = JSON.parse(ArrXAxis)
-      this.$message.success('更新成功')
+      window.$message.success('更新成功')
       this.dialogVisible = !this.dialogVisible
     },
 
     // 更换表格类型
-    selectchart(chart) {
+    selectChart(chart) {
       this.curComponent.propValue.option.series.type = chart
     },
   },

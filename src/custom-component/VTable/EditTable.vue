@@ -9,12 +9,12 @@
             :class="{ selected: curTd === row + ',' + col }"
             @click="onClick(row, col)"
           >
-            <el-input
+            <n-input
               v-if="canEdit && curTd === row + ',' + col"
-              v-model="tableData[row][col]"
+              v-model:value="tableData[row][col]"
               v-focus
               @blur="onBlur"
-            ></el-input>
+            ></n-input>
             <span v-else>{{ e }}</span>
           </td>
         </tr>
@@ -70,7 +70,7 @@ export default {
 
     deleteRow() {
       if (!this.preCurTd) {
-        this.$message.error('请先选择要删除的行')
+        window.$message.error('请先选择要删除的行')
         return
       }
 
@@ -92,7 +92,7 @@ export default {
 
     deleteCol() {
       if (!this.preCurTd) {
-        this.$message.error('请先选择要删除的列')
+        window.$message.error('请先选择要删除的列')
         return
       }
 

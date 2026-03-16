@@ -1,20 +1,31 @@
 <template>
   <div class="ace">
     <div class="header">
-      <el-button class="btn" icon="el-icon-search" @click="openSearchBox"> 查找 </el-button>
-      <el-button class="btn" icon="el-icon-close" @click="closeEditor"> 关闭 </el-button>
+      <n-button class="btn" @click="openSearchBox">
+        <template #icon
+          ><n-icon><SearchOutline /></n-icon
+        ></template>
+        查找
+      </n-button>
+      <n-button class="btn" @click="closeEditor">
+        <template #icon
+          ><n-icon><CloseOutline /></n-icon
+        ></template>
+        关闭
+      </n-button>
     </div>
     <div class="ace-editor">
       <div ref="ace" class="editor" />
     </div>
     <div class="footer">
-      <el-button type="primary" @click="setCode"> 重置代码 </el-button>
-      <el-button type="success" @click="getCode"> 保存提交 </el-button>
+      <n-button type="primary" @click="setCode"> 重置代码 </n-button>
+      <n-button type="success" @click="getCode"> 保存提交 </n-button>
     </div>
   </div>
 </template>
 
 <script>
+import { SearchOutline, CloseOutline } from '@vicons/ionicons5'
 import ace from 'ace-builds'
 import 'ace-builds/src-min-noconflict/theme-one_dark'
 import 'ace-builds/src-min-noconflict/ext-searchbox'
@@ -24,6 +35,10 @@ import { mapState } from 'vuex'
 
 export default {
   name: 'AceEditor',
+  components: {
+    SearchOutline,
+    CloseOutline,
+  },
   data() {
     return {
       editor: null,

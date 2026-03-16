@@ -2,14 +2,14 @@
   <div class="attr-list v-talbe-attr">
     <CommonAttr></CommonAttr>
     <EditTable></EditTable>
-    <el-form>
-      <el-form-item label="斑马纹">
-        <el-switch v-model="propValue.stripe"></el-switch>
-      </el-form-item>
-      <el-form-item label="表头加粗">
-        <el-switch v-model="propValue.thBold"></el-switch>
-      </el-form-item>
-    </el-form>
+    <n-form>
+      <n-form-item label="斑马纹">
+        <n-switch v-model:value="propValue.stripe"></n-switch>
+      </n-form-item>
+      <n-form-item label="表头加粗">
+        <n-switch v-model:value="propValue.thBold"></n-switch>
+      </n-form-item>
+    </n-form>
   </div>
 </template>
 

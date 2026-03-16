@@ -1,30 +1,30 @@
 <template>
   <div>
     <div :class="isDarkMode ? 'dark toolbar' : 'toolbar'">
-      <el-button @click="onAceEditorChange">JSON</el-button>
-      <el-button @click="onImportJSON">导入</el-button>
-      <el-button @click="onExportJSON">导出</el-button>
-      <el-button @click="undo">撤消</el-button>
-      <el-button @click="redo">重做</el-button>
+      <n-button @click="onAceEditorChange">JSON</n-button>
+      <n-button @click="onImportJSON">导入</n-button>
+      <n-button @click="onExportJSON">导出</n-button>
+      <n-button @click="undo">撤消</n-button>
+      <n-button @click="redo">重做</n-button>
       <label for="input" class="insert">
         插入图片
         <input id="input" type="file" hidden @change="handleFileChange" />
       </label>
 
-      <el-button style="margin-left: 10px" @click="preview(false)"> 预览 </el-button>
-      <el-button @click="save">保存</el-button>
-      <el-button @click="clearCanvas">清空画布</el-button>
-      <el-button :disabled="!areaData.components.length" @click="compose"> 组合 </el-button>
-      <el-button
+      <n-button style="margin-left: 10px" @click="preview(false)"> 预览 </n-button>
+      <n-button @click="save">保存</n-button>
+      <n-button @click="clearCanvas">清空画布</n-button>
+      <n-button :disabled="!areaData?.components?.length" @click="compose"> 组合 </n-button>
+      <n-button
         :disabled="!curComponent || curComponent.isLock || curComponent.component != 'Group'"
         @click="decompose"
       >
         拆分
-      </el-button>
+      </n-button>
 
-      <el-button :disabled="!curComponent || curComponent.isLock" @click="lock"> 锁定 </el-button>
-      <el-button :disabled="!curComponent || !curComponent.isLock" @click="unlock"> 解锁 </el-button>
-      <el-button @click="preview(true)">截图</el-button>
+      <n-button :disabled="!curComponent || curComponent.isLock" @click="lock"> 锁定 </n-button>
+      <n-button :disabled="!curComponent || !curComponent.isLock" @click="unlock"> 解锁 </n-button>
+      <n-button @click="preview(true)">截图</n-button>
 
       <div class="canvas-config">
         <span>画布大小</span>
@@ -37,68 +37,59 @@
         <input v-model="scale" @input="handleScaleChange" />
         %
       </div>
-      <el-switch
-        v-model="switchValue"
-        class="dark-mode-switch"
-        active-icon-class="el-icon-sunny"
-        inactive-icon-class="el-icon-moon"
-        active-color="#000"
-        @change="handleToggleDarkMode"
-      ></el-switch>
-      <el-dropdown
+      <n-switch v-model:value="switchValue" class="dark-mode-switch" @update:value="handleToggleDarkMode">
+        <template #checked-icon>
+          <n-icon><SunnyOutline /></n-icon>
+        </template>
+        <template #unchecked-icon>
+          <n-icon><MoonOutline /></n-icon>
+        </template>
+      </n-switch>
+      <n-dropdown
         v-if="showComponentAlign"
-        :hide-on-click="false"
+        :options="alignOptions"
         class="align-dropdown"
         trigger="click"
-        @command="handleComponentAlign"
+        @select="handleComponentAlign"
       >
-        <el-button type="primary">
+        <n-button type="primary">
           对齐方式
-          <i class="el-icon-arrow-down el-icon--right"></i>
-        </el-button>
-        <el-dropdown-menu slot="dropdown">
-          <el-dropdown-item
-            v-for="item in alignList"
-            :key="item.value"
-            :command="item.value"
-            :disabled="item.isDisabled ? areaData.components.length < 3 : false"
-          >
-            {{ item.label }}
-          </el-dropdown-item>
-        </el-dropdown-menu>
-      </el-dropdown>
+          <template #icon>
+            <n-icon>
+              <ChevronDownOutline />
+            </n-icon>
+          </template>
+        </n-button>
+      </n-dropdown>
     </div>
 
     <!-- 预览 -->
     <Preview v-if="isShowPreview" :is-screenshot="isScreenshot" @close="handlePreviewChange" />
-    <AceEditor v-if="isShowAceEditor" @closeEditor="closeEditor" />
+    <AceEditor v-if="isShowAceEditor" @close-editor="closeEditor" />
 
-    <el-dialog
+    <n-modal
+      v-model:show="isShowDialog"
       :title="isExport ? '导出数据' : '导入数据'"
-      :visible.sync="isShowDialog"
-      :close-on-press-escape="false"
-      :close-on-click-modal="false"
-      width="600"
+      preset="card"
+      style="width: 600px"
+      :mask-closable="false"
     >
-      <el-input v-model="jsonData" type="textarea" :rows="20" placeholder="请输入 JSON 数据"></el-input>
-      <div slot="footer" class="dialog-footer">
-        <el-button @click="isShowDialog = false">取 消</el-button>
-        <el-upload
-          v-show="!isExport"
-          action="/"
-          :before-upload="beforeUpload"
-          :show-file-list="false"
-          accept="application/json"
-        >
-          <el-button type="primary">选择 JSON 文件</el-button>
-        </el-upload>
-        <el-button type="primary" @click="processJSON">确 定</el-button>
-      </div>
-    </el-dialog>
+      <n-input v-model:value="jsonData" type="textarea" :rows="20" placeholder="请输入 JSON 数据"></n-input>
+      <template #footer>
+        <n-space justify="end">
+          <n-button @click="isShowDialog = false">取 消</n-button>
+          <n-upload v-show="!isExport" :show-file-list="false" accept="application/json" @before-upload="beforeUpload">
+            <n-button type="primary">选择 JSON 文件</n-button>
+          </n-upload>
+          <n-button type="primary" @click="processJSON">确 定</n-button>
+        </n-space>
+      </template>
+    </n-modal>
   </div>
 </template>
 
 <script>
+import { SunnyOutline, MoonOutline, ChevronDownOutline } from '@vicons/ionicons5'
 import generateID from '@/utils/generateID'
 import toast from '@/utils/toast'
 import { mapState } from 'vuex'
@@ -111,7 +102,13 @@ import changeComponentsSizeWithScale, { changeComponentSizeWithScale } from '@/u
 import { getComponentRotatedStyle } from '@/utils/style'
 
 export default {
-  components: { Preview, AceEditor },
+  components: {
+    Preview,
+    AceEditor,
+    SunnyOutline,
+    MoonOutline,
+    ChevronDownOutline,
+  },
   data() {
     return {
       isShowPreview: false,
@@ -124,47 +121,28 @@ export default {
       jsonData: '',
       isExport: false,
       alignList: [
-        {
-          label: '左对齐',
-          value: 'leftAlign',
-        },
-        {
-          label: '水平居中',
-          value: 'centerAlign',
-        },
-        {
-          label: '右对齐',
-          value: 'rightAlign',
-        },
-        {
-          label: '顶对齐',
-          value: 'topAlign',
-        },
-        {
-          label: '垂直居中',
-          value: 'middleAlign',
-        },
-        {
-          label: '底对齐',
-          value: 'bottomAlign',
-        },
-        {
-          label: '水平等间距',
-          value: 'horizontalSpacing',
-          isDisabled: true,
-        },
-        {
-          label: '垂直等间距',
-          value: 'verticalSpacing',
-          isDisabled: true,
-        },
+        { label: '左对齐', value: 'leftAlign' },
+        { label: '水平居中', value: 'centerAlign' },
+        { label: '右对齐', value: 'rightAlign' },
+        { label: '顶对齐', value: 'topAlign' },
+        { label: '垂直居中', value: 'middleAlign' },
+        { label: '底对齐', value: 'bottomAlign' },
+        { label: '水平等间距', value: 'horizontalSpacing', isDisabled: true },
+        { label: '垂直等间距', value: 'verticalSpacing', isDisabled: true },
       ],
     }
   },
   computed: {
     ...mapState(['componentData', 'canvasStyleData', 'areaData', 'curComponent', 'curComponentIndex', 'isDarkMode']),
     showComponentAlign() {
-      return (this.curComponent && !this.curComponent.isLock) || this.areaData.components.length > 1
+      return (this.curComponent && !this.curComponent.isLock) || this.areaData?.components?.length > 1
+    },
+    alignOptions() {
+      return this.alignList.map((item) => ({
+        label: item.label,
+        key: item.value,
+        disabled: item.isDisabled && this.areaData?.components?.length < 3,
+      }))
     },
   },
   created() {
@@ -181,14 +159,12 @@ export default {
   methods: {
     handleComponentAlign(command) {
       this.$store.commit(command)
-      // 每次对齐后记录一次快照
       this.$store.commit('recordSnapshot')
-      // 如果是多组件对齐, 则需要重新计算选中区域的大小和位置
       let top = Infinity,
         left = Infinity
       let right = -Infinity,
         bottom = -Infinity
-      if (this.areaData.components.length > 1) {
+      if (this.areaData?.components?.length > 1) {
         this.areaData.components.forEach((component) => {
           let style = getComponentRotatedStyle(component.style)
           if (style.left < left) left = style.left
@@ -197,12 +173,7 @@ export default {
           if (style.bottom > bottom) bottom = style.bottom
         })
         this.$store.commit('setAreaData', {
-          style: {
-            left,
-            top,
-            width: right - left,
-            height: bottom - top,
-          },
+          style: { left, top, width: right - left, height: bottom - top },
           components: this.areaData.components,
         })
       }
@@ -217,8 +188,6 @@ export default {
       clearTimeout(this.timer)
       this.$store.commit('setLastScale', this.scale)
       this.timer = setTimeout(() => {
-        // 画布比例设一个最小值，不能为 0
-        // eslint-disable-next-line no-bitwise
         this.scale = ~~this.scale || 1
         changeComponentsSizeWithScale(this.scale)
       }, 1000)
@@ -276,36 +245,17 @@ export default {
             component: 'Picture',
             label: '图片',
             icon: '',
-            propValue: {
-              url: fileResult,
-              flip: {
-                horizontal: false,
-                vertical: false,
-              },
-            },
-            style: {
-              ...commonStyle,
-              top: 0,
-              left: 0,
-              width: img.width,
-              height: img.height,
-            },
+            propValue: { url: fileResult, flip: { horizontal: false, vertical: false } },
+            style: { ...commonStyle, top: 0, left: 0, width: img.width, height: img.height },
           }
-
-          // 根据画面比例修改组件样式比例 https://github.com/woai3c/visual-drag-demo/issues/91
           changeComponentSizeWithScale(component)
-
           this.$store.commit('addComponent', { component })
           this.$store.commit('recordSnapshot')
-
-          // 修复重复上传同一文件，@change 不触发的问题
           $('#input').setAttribute('type', 'text')
           $('#input').setAttribute('type', 'file')
         }
-
         img.src = fileResult
       }
-
       reader.readAsDataURL(file)
     },
 
@@ -318,14 +268,11 @@ export default {
     save() {
       localStorage.setItem('canvasData', JSON.stringify(this.componentData))
       localStorage.setItem('canvasStyle', JSON.stringify(this.canvasStyleData))
-      this.$message.success('保存成功')
+      window.$message.success('保存成功')
     },
 
     clearCanvas() {
-      this.$store.commit('setCurComponent', {
-        component: null,
-        index: null,
-      })
+      this.$store.commit('setCurComponent', { component: null, index: null })
       this.$store.commit('setComponentData', [])
       this.$store.commit('recordSnapshot')
     },
@@ -348,10 +295,8 @@ export default {
         if (this.isExport) {
           this.downloadFileUtil(this.jsonData, 'application/json', 'data.json')
         } else if (Array.isArray(data)) {
-          // 兼容旧格式：纯数组，只包含组件数据
           this.$store.commit('setComponentData', data)
         } else if (data && typeof data === 'object') {
-          // 新格式：包含 componentData 和 canvasStyleData
           if (data.componentData && Array.isArray(data.componentData)) {
             this.$store.commit('setComponentData', data.componentData)
           }
@@ -359,20 +304,19 @@ export default {
             this.$store.commit('setCanvasStyle', data.canvasStyleData)
           }
         } else {
-          this.$message.error('数据格式错误，请传入合法的 JSON 格式数据')
+          window.$message.error('数据格式错误，请传入合法的 JSON 格式数据')
           return
         }
 
         this.isShowDialog = false
       } catch (error) {
-        this.$message.error('数据格式错误，请传入合法的 JSON 格式数据')
+        window.$message.error('数据格式错误，请传入合法的 JSON 格式数据')
       }
     },
 
     onExportJSON() {
       this.isShowDialog = true
       this.isExport = true
-      // 导出时包含组件数据和画布样式数据
       const exportData = {
         componentData: this.componentData,
         canvasStyleData: this.canvasStyleData,
@@ -383,27 +327,22 @@ export default {
     downloadFileUtil(data, type, fileName = '') {
       const url = window.URL.createObjectURL(new Blob([data], { type }))
       const link = document.createElement('a')
-
       link.style.display = 'none'
       link.href = url
       link.setAttribute('download', fileName)
       document.body.appendChild(link)
       link.click()
-
       document.body.removeChild(link)
       window.URL.revokeObjectURL(url)
     },
 
     beforeUpload(e) {
-      // 通过json文件导入
       const reader = new FileReader()
       reader.readAsText(e)
       const self = this
       reader.onload = function () {
         self.jsonData = this.result
-        console.log(this.result)
       }
-
       return false
     },
   },
@@ -443,13 +382,13 @@ export default {
     }
   }
 
-  .el-button--small {
+  .n-button {
     background: var(--main-bg-color);
     border: 1px solid var(--toolbar-border-color);
     color: var(--button-text-color);
   }
 
-  .el-button--small:hover {
+  .n-button:hover {
     background: var(--button-active-text-color);
     border-color: var(--actived-bg-color);
     color: var(--main-bg-color);
@@ -493,7 +432,7 @@ export default {
     }
   }
 
-  .el-button.is-disabled {
+  .n-button.n-button--disabled {
     color: var(--disable-text-color);
     border-color: var(--disable-border-color);
     background: var(--main-bg-color);
