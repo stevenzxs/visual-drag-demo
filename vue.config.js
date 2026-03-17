@@ -8,7 +8,10 @@ module.exports = {
   publicPath: isProd ? '/visual-drag-demo/' : './',
   configureWebpack: {
     resolve: {
-      extensions: ['.js', '.ts', '.tsx', '.vue', '.json'],
+      extensions: ['.tsx', '.ts', '.js', '.vue', '.json'],
+    },
+    entry: {
+      app: './src/main.ts',
     },
     module: {
       rules: [
