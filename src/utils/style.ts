@@ -9,7 +9,8 @@ export interface ShapeStyle {
   transform?: string
 }
 
-export function getShapeStyle(style: Style): ShapeStyle {
+export function getShapeStyle(style: Style | null | undefined): ShapeStyle {
+  if (!style) return {}
   const result: ShapeStyle = {}
   ;['width', 'height', 'top', 'left', 'rotate'].forEach((attr) => {
     if (attr != 'rotate') {
@@ -39,7 +40,8 @@ export interface SVGStyle extends Record<string, string | number | undefined> {
   color?: string
 }
 
-export function getSVGStyle(style: Record<string, unknown>, filter: string[] = []): SVGStyle {
+export function getSVGStyle(style: Record<string, unknown> | null | undefined, filter: string[] = []): SVGStyle {
+  if (!style) return {}
   const result: SVGStyle = {}
 
   ;[
@@ -74,7 +76,11 @@ export function getSVGStyle(style: Record<string, unknown>, filter: string[] = [
   return result
 }
 
-export function getStyle(style: Record<string, unknown>, filter: string[] = []): Record<string, string | number> {
+export function getStyle(
+  style: Record<string, unknown> | null | undefined,
+  filter: string[] = [],
+): Record<string, string | number> {
+  if (!style) return {}
   const result: Record<string, string | number> = {}
   Object.keys(style).forEach((key) => {
     if (!filter.includes(key)) {
@@ -101,7 +107,8 @@ export interface RotatedStyle extends Style {
 }
 
 // 获取一个组件旋转 rotate 后的样式
-export function getComponentRotatedStyle(style: Style): RotatedStyle {
+export function getComponentRotatedStyle(style: Style | null | undefined): RotatedStyle {
+  if (!style) return { right: 0, bottom: 0 } as RotatedStyle
   const newStyle: RotatedStyle = { ...style, right: 0, bottom: 0 }
   if (style.rotate != 0) {
     const newWidth = style.width * cos(style.rotate) + style.height * sin(style.rotate)
