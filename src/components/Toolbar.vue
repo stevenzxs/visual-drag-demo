@@ -88,7 +88,8 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import type { ComponentInternalInstance } from 'vue'
 import { SunnyOutline, MoonOutline, ChevronDownOutline } from '@vicons/ionicons5'
 import generateID from '@/utils/generateID'
 import toast from '@/utils/toast'
@@ -100,6 +101,20 @@ import eventBus from '@/utils/eventBus'
 import { $ } from '@/utils/utils'
 import changeComponentsSizeWithScale, { changeComponentSizeWithScale } from '@/utils/changeComponentsSizeWithScale'
 import { getComponentRotatedStyle } from '@/utils/style'
+import type { ComponentData, CanvasStyleData } from '@/types/component'
+import type { EditorState } from '@/types/store'
+
+interface AlignItem {
+  label: string
+  value: string
+  isDisabled?: boolean
+}
+
+interface AlignOption {
+  label: string
+  key: string
+  disabled: boolean
+}
 
 export default {
   components: {
@@ -109,7 +124,18 @@ export default {
     MoonOutline,
     ChevronDownOutline,
   },
-  data() {
+  data(): {
+    isShowPreview: boolean
+    isShowAceEditor: boolean
+    timer: ReturnType<typeof setTimeout> | null
+    isScreenshot: boolean
+    scale: number
+    switchValue: boolean
+    isShowDialog: boolean
+    jsonData: string
+    isExport: boolean
+    alignList: AlignItem[]
+  } {
     return {
       isShowPreview: false,
       isShowAceEditor: false,
@@ -133,11 +159,18 @@ export default {
     }
   },
   computed: {
-    ...mapState(['componentData', 'canvasStyleData', 'areaData', 'curComponent', 'curComponentIndex', 'isDarkMode']),
-    showComponentAlign() {
+    ...mapState({
+      componentData: (state: EditorState): ComponentData[] => state.componentData,
+      canvasStyleData: (state: EditorState): CanvasStyleData => state.canvasStyleData,
+      areaData: (state: EditorState): { components?: ComponentData[] } => state.areaData,
+      curComponent: (state: EditorState): ComponentData | null => state.curComponent,
+      curComponentIndex: (state: EditorState): number | null => state.curComponentIndex,
+      isDarkMode: (state: EditorState): boolean => state.isDarkMode,
+    }),
+    showComponentAlign(): boolean {
       return (this.curComponent && !this.curComponent.isLock) || this.areaData?.components?.length > 1
     },
-    alignOptions() {
+    alignOptions(): AlignOption[] {
       return this.alignList.map((item) => ({
         label: item.label,
         key: item.value,
@@ -145,27 +178,27 @@ export default {
       }))
     },
   },
-  created() {
+  created(): void {
     eventBus.on('preview', this.preview)
     eventBus.on('save', this.save)
     eventBus.on('clearCanvas', this.clearCanvas)
 
     this.scale = this.canvasStyleData.scale
-    const savedMode = JSON.parse(localStorage.getItem('isDarkMode'))
+    const savedMode = JSON.parse(localStorage.getItem('isDarkMode') || 'false')
     if (savedMode) {
       this.handleToggleDarkMode(savedMode)
     }
   },
   methods: {
-    handleComponentAlign(command) {
+    handleComponentAlign(command: string): void {
       this.$store.commit(command)
       this.$store.commit('recordSnapshot')
-      let top = Infinity,
-        left = Infinity
-      let right = -Infinity,
-        bottom = -Infinity
+      let top = Infinity
+      let left = Infinity
+      let right = -Infinity
+      let bottom = -Infinity
       if (this.areaData?.components?.length > 1) {
-        this.areaData.components.forEach((component) => {
+        this.areaData.components.forEach((component: ComponentData) => {
           let style = getComponentRotatedStyle(component.style)
           if (style.left < left) left = style.left
           if (style.top < top) top = style.top
@@ -178,14 +211,16 @@ export default {
         })
       }
     },
-    handleToggleDarkMode(value) {
+    handleToggleDarkMode(value: boolean): void {
       if (value !== null) {
         this.$store.commit('toggleDarkMode', value)
         this.switchValue = value
       }
     },
-    handleScaleChange() {
-      clearTimeout(this.timer)
+    handleScaleChange(): void {
+      if (this.timer) {
+        clearTimeout(this.timer)
+      }
       this.$store.commit('setLastScale', this.scale)
       this.timer = setTimeout(() => {
         this.scale = ~~this.scale || 1
@@ -193,42 +228,45 @@ export default {
       }, 1000)
     },
 
-    onAceEditorChange() {
+    onAceEditorChange(): void {
       this.isShowAceEditor = !this.isShowAceEditor
     },
 
-    closeEditor() {
+    closeEditor(): void {
       this.onAceEditorChange()
     },
 
-    lock() {
+    lock(): void {
       this.$store.commit('lock')
     },
 
-    unlock() {
+    unlock(): void {
       this.$store.commit('unlock')
     },
 
-    compose() {
+    compose(): void {
       this.$store.commit('compose')
       this.$store.commit('recordSnapshot')
     },
 
-    decompose() {
+    decompose(): void {
       this.$store.commit('decompose')
       this.$store.commit('recordSnapshot')
     },
 
-    undo() {
+    undo(): void {
       this.$store.commit('undo')
     },
 
-    redo() {
+    redo(): void {
       this.$store.commit('redo')
     },
 
-    handleFileChange(e) {
-      const file = e.target.files[0]
+    handleFileChange(e: Event): void {
+      const target = e.target as HTMLInputElement
+      const file = target.files?.[0]
+      if (!file) return
+
       if (!file.type.includes('image')) {
         toast('只能插入图片')
         return
@@ -236,10 +274,10 @@ export default {
 
       const reader = new FileReader()
       reader.onload = (res) => {
-        const fileResult = res.target.result
+        const fileResult = res.target?.result as string
         const img = new Image()
         img.onload = () => {
-          const component = {
+          const component: ComponentData = {
             ...commonAttr,
             id: generateID(),
             component: 'Picture',
@@ -259,36 +297,36 @@ export default {
       reader.readAsDataURL(file)
     },
 
-    preview(isScreenshot) {
+    preview(isScreenshot: boolean): void {
       this.isScreenshot = isScreenshot
       this.isShowPreview = true
       this.$store.commit('setEditMode', 'preview')
     },
 
-    save() {
+    save(): void {
       localStorage.setItem('canvasData', JSON.stringify(this.componentData))
       localStorage.setItem('canvasStyle', JSON.stringify(this.canvasStyleData))
       window.$message.success('保存成功')
     },
 
-    clearCanvas() {
+    clearCanvas(): void {
       this.$store.commit('setCurComponent', { component: null, index: null })
       this.$store.commit('setComponentData', [])
       this.$store.commit('recordSnapshot')
     },
 
-    handlePreviewChange() {
+    handlePreviewChange(): void {
       this.isShowPreview = false
       this.$store.commit('setEditMode', 'edit')
     },
 
-    onImportJSON() {
+    onImportJSON(): void {
       this.jsonData = ''
       this.isExport = false
       this.isShowDialog = true
     },
 
-    processJSON() {
+    processJSON(): void {
       try {
         const data = JSON.parse(this.jsonData)
 
@@ -314,7 +352,7 @@ export default {
       }
     },
 
-    onExportJSON() {
+    onExportJSON(): void {
       this.isShowDialog = true
       this.isExport = true
       const exportData = {
@@ -324,7 +362,7 @@ export default {
       this.jsonData = JSON.stringify(exportData, null, 4)
     },
 
-    downloadFileUtil(data, type, fileName = '') {
+    downloadFileUtil(data: string, type: string, fileName: string = ''): void {
       const url = window.URL.createObjectURL(new Blob([data], { type }))
       const link = document.createElement('a')
       link.style.display = 'none'
@@ -336,12 +374,12 @@ export default {
       window.URL.revokeObjectURL(url)
     },
 
-    beforeUpload(e) {
+    beforeUpload(e: File): boolean {
       const reader = new FileReader()
       reader.readAsText(e)
-      const self = this
+      const self = this as ComponentInternalInstance
       reader.onload = function () {
-        self.jsonData = this.result
+        ;(self as any).jsonData = this.result
       }
       return false
     },

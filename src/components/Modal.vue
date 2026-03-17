@@ -6,7 +6,9 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import type { PropType } from 'vue'
+
 export default {
   model: {
     prop: 'show',
@@ -14,17 +16,17 @@ export default {
   },
   props: {
     show: {
-      type: Boolean,
+      type: Boolean as PropType<boolean>,
       default: false,
     },
   },
   emits: ['change'],
   methods: {
-    hide() {
+    hide(): void {
       this.$emit('change')
     },
 
-    stopPropagation(e) {
+    stopPropagation(e: MouseEvent): void {
       e.stopPropagation()
     },
   },
