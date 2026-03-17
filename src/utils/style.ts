@@ -178,10 +178,11 @@ export interface GroupComponent {
 
 export function createGroupStyle(groupComponent: GroupComponent): void {
   const parentStyle = groupComponent.style
+  if (!parentStyle) return
   groupComponent.propValue.forEach((component) => {
     // component.groupStyle 的 top left 是相对于 group 组件的位置
     // 如果已存在 component.groupStyle，说明已经计算过一次了。不需要再次计算
-    if (!Object.keys(component.groupStyle).length) {
+    if (!Object.keys(component.groupStyle).length && component.style) {
       const style = { ...component.style }
       if (component.component.startsWith('SVG')) {
         component.groupStyle = getSVGStyle(style) as Record<string, string>

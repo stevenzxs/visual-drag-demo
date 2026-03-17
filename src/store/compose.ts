@@ -55,6 +55,7 @@ export default {
           components.push(component)
         } else {
           // 如果要组合的组件中，已经存在组合数据，则需要提前拆分
+          if (!component.style) return
           const parentStyle = { ...component.style }
           const subComponents = component.propValue as ComponentData[]
           const editorRect = editor!.getBoundingClientRect()
@@ -110,7 +111,7 @@ export default {
     },
 
     decompose({ curComponent, editor }: ComposeState) {
-      if (!curComponent) return
+      if (!curComponent?.style) return
 
       const parentStyle = { ...curComponent.style }
       const components = curComponent.propValue as ComponentData[]
