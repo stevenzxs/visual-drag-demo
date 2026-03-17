@@ -22,7 +22,7 @@
         <div v-for="(e, i) in item.style" :key="i" class="attr-container">
           <n-select v-model:value="e.key" @update:value="e.value = ''">
             <n-option
-              v-for="attr in Object.keys(curComponent.style)"
+              v-for="attr in Object.keys(curComponent?.style || {})"
               :key="attr"
               :value="attr"
               :label="styleMap[attr]"
@@ -37,14 +37,25 @@
               :value="option.value"
             ></n-option>
           </n-select>
-          <n-input-number v-else v-model:value="e.value" placeholder="请输入" style="width: 97px" />
-          <span class="iconfont icon-shanchu" @click="deleteData(item.style, i)"></span>
+          <n-input-number
+            v-else
+            :value="Number(e.value)"
+            placeholder="请输入"
+            style="width: 97px"
+            @update:value="(val) => (e.value = val)"
+          />
+          <span class="iconfont icon-shanchu" @click="deleteData(item.style, i as number)"></span>
         </div>
         <n-button @click="addAttr(item.style)">添加属性</n-button>
       </div>
       <n-button style="margin-bottom: 10px" @click="addComponent">添加组件</n-button>
       <p>过渡时间（秒）</p>
-      <n-input v-model:value="linkage.duration" class="input-duration" placeholder="请输入"></n-input>
+      <n-input
+        :value="String(linkage.duration)"
+        class="input-duration"
+        placeholder="请输入"
+        @update:value="(val) => (linkage.duration = Number(val))"
+      ></n-input>
     </n-form>
   </n-collapse-item>
 </template>
@@ -76,27 +87,34 @@ export default defineComponent({
     }
   },
   computed: {
-    linkage() {
-      return this.$store.state.curComponent.linkage
+    linkage(): {
+      duration: number
+      data: Array<{ id: string; label: string; event: string; style: Array<{ key: string; value: any }> }>
+    } {
+      return this.$store.state.curComponent?.linkage || { duration: 0, data: [] }
     },
     componentData(): ComponentData[] {
       return this.$store.state.componentData
     },
-    curComponent(): ComponentData {
+    curComponent(): ComponentData | null {
       return this.$store.state.curComponent
     },
   },
   methods: {
     onEnter(index: number) {
-      this.oldOpacity = this.componentData[index].style.opacity!
-      this.oldBackgroundColor = this.componentData[index].style.backgroundColor!
-      this.componentData[index].style.opacity = '.3'
-      this.componentData[index].style.backgroundColor = '#409EFF'
+      const component = this.componentData[index]
+      if (!component || !component.style) return
+      this.oldOpacity = component.style.opacity || ''
+      this.oldBackgroundColor = component.style.backgroundColor || ''
+      component.style.opacity = '.3'
+      component.style.backgroundColor = '#409EFF'
     },
 
     onOut(index: number) {
-      this.componentData[index].style.opacity = this.oldOpacity
-      this.componentData[index].style.backgroundColor = this.oldBackgroundColor
+      const component = this.componentData[index]
+      if (!component || !component.style) return
+      component.style.opacity = this.oldOpacity
+      component.style.backgroundColor = this.oldBackgroundColor
     },
 
     isIncludesColor(str: string) {

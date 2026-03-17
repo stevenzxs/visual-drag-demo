@@ -21,7 +21,7 @@
               v-else-if="key == 'fontSize' && curComponent?.component == 'VText'"
               v-model:value="curComponent.style[key]"
               style="width: 100%"
-              @update:value="setFontSize(curComponent)"
+              @update:value="setFontSize()"
             />
             <n-input-number
               v-else
@@ -93,7 +93,7 @@ export default defineComponent({
     },
   },
   created() {
-    this.activeNames = this.curComponent.collapseName ? [this.curComponent.collapseName] : []
+    this.activeNames = this.curComponent?.collapseName ? [this.curComponent.collapseName] : []
   },
   methods: {
     setInitial(style: Record<string, any>) {
