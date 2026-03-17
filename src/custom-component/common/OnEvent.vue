@@ -34,6 +34,7 @@ export default {
   },
   methods: {
     changeStyle(data: Array<{ style: Array<{ key: keyof ComponentStyle; value: any }> }> = []) {
+      if (!this.element?.style) return
       data.forEach((item) => {
         item.style.forEach((e) => {
           if (e.key) {
