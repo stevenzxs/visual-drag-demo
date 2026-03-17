@@ -46,12 +46,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - 修复 `CommonAttr.vue` 和 `VChart/Attr.vue` 中的空值访问
 
 - **布局抖动修复**
+
   - 修复选中/取消选中组件时的页面抖动问题
   - 使用 `box-shadow` 替代 `outline` 避免布局变化
   - 使用 `visibility: hidden` 替代 `v-show` 保持元素占位
   - 修复 Toolbar 对齐按钮显示/隐藏导致的抖动
   - 添加 `min-height` 固定 Toolbar 高度
   - 清理 Home.vue 中重复的样式定义
+
+- **文档完善**
+  - 添加完整的需求文档（PRD.md），包含功能需求、用户故事、数据模型等
+  - 添加开发文档（DEVELOPMENT.md），包含架构说明、模块详解、开发规范等
 
 ## [2.0.0] - 2026-03-16
 
