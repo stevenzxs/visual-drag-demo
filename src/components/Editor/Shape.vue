@@ -396,17 +396,23 @@ export default defineComponent({
   &:hover {
     cursor: move;
   }
+
+  // 确保控制点在布局中占位，避免显示/隐藏时抖动
+  .icon-xiangyouxuanzhuan,
+  .shape-point {
+    will-change: visibility;
+  }
 }
 
 .active {
-  outline: 1px solid #70c0ff;
+  // 使用 box-shadow 代替 outline，避免 outline 占用额外空间导致布局抖动
+  box-shadow: 0 0 0 1px #70c0ff;
   user-select: none;
-  transition: outline 0.15s ease;
 }
 
 // 使用 visibility 替代 v-show 的 display:none，避免布局抖动
 .control-hidden {
-  visibility: hidden;
+  visibility: hidden !important;
   pointer-events: none;
 }
 
