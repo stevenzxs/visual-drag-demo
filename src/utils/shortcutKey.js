@@ -52,7 +52,7 @@ let isCtrlOrCommandDown = false
 // 全局监听按键操作并执行相应命令
 export function listenGlobalKeyDown() {
   window.onkeydown = (e) => {
-    if (!store.state.isInEdiotr) return
+    if (!store.state.isInEditor) return
 
     const { curComponent } = store.state
     const { keyCode } = e

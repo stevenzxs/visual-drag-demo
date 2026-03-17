@@ -1,4 +1,14 @@
-export const styleData = [
+export interface StyleDataItem {
+  key: string
+  label: string
+}
+
+export interface OptionItem {
+  label: string
+  value: string
+}
+
+export const styleData: StyleDataItem[] = [
   { key: 'left', label: 'x 坐标' },
   { key: 'top', label: 'y 坐标' },
   { key: 'rotate', label: '旋转角度' },
@@ -19,7 +29,7 @@ export const styleData = [
   { key: 'opacity', label: '不透明度' },
 ]
 
-export const styleMap = {
+export const styleMap: Record<string, string> = {
   left: 'x 坐标',
   top: 'y 坐标',
   rotate: '旋转角度',
@@ -40,7 +50,7 @@ export const styleMap = {
   opacity: '不透明度',
 }
 
-export const textAlignOptions = [
+export const textAlignOptions: OptionItem[] = [
   {
     label: '左对齐',
     value: 'left',
@@ -55,7 +65,7 @@ export const textAlignOptions = [
   },
 ]
 
-export const borderStyleOptions = [
+export const borderStyleOptions: OptionItem[] = [
   {
     label: '实线',
     value: 'solid',
@@ -66,7 +76,7 @@ export const borderStyleOptions = [
   },
 ]
 
-export const verticalAlignOptions = [
+export const verticalAlignOptions: OptionItem[] = [
   {
     label: '上对齐',
     value: 'top',
@@ -81,9 +91,9 @@ export const verticalAlignOptions = [
   },
 ]
 
-export const selectKey = ['textAlign', 'borderStyle', 'verticalAlign']
+export const selectKey: string[] = ['textAlign', 'borderStyle', 'verticalAlign']
 
-export const optionMap = {
+export const optionMap: Record<string, OptionItem[]> = {
   textAlign: textAlignOptions,
   borderStyle: borderStyleOptions,
   verticalAlign: verticalAlignOptions,
