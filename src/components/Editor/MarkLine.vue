@@ -87,6 +87,7 @@ export default defineComponent({
       const components = this.componentData as ComponentData[]
       if (!this.curComponent?.style) return
       const curComponentStyle = getComponentRotatedStyle(this.curComponent.style)
+      if (!curComponentStyle.width || !curComponentStyle.height) return
       const curComponentHalfwidth = curComponentStyle.width / 2
       const curComponentHalfHeight = curComponentStyle.height / 2
 
@@ -94,6 +95,7 @@ export default defineComponent({
       components.forEach((component) => {
         if (component == this.curComponent || !component.style) return
         const componentStyle = getComponentRotatedStyle(component.style)
+        if (!componentStyle.width || !componentStyle.height) return
         const { top, left, bottom, right } = componentStyle
         const componentHalfwidth = componentStyle.width / 2
         const componentHalfHeight = componentStyle.height / 2
