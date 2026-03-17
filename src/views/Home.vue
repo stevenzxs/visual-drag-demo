@@ -281,6 +281,12 @@ export default {
       overflow: auto;
       padding: 20px;
       transition: all 0.3s;
+
+      .content {
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+      }
     }
 
     .placeholder {
@@ -378,22 +384,6 @@ export default {
 
     .right.inactive ~ .btn.right-btn {
       right: 10px;
-    }
-
-    .center {
-      margin-left: 200px;
-      margin-right: 288px;
-      background: var(--secondary-bg-color);
-      height: 100%;
-      overflow: auto;
-      padding: 20px;
-      transition: all 0.3s;
-
-      .content {
-        width: 100%;
-        height: 100%;
-        overflow: auto;
-      }
     }
   }
 
