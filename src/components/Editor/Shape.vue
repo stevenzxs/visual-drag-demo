@@ -14,7 +14,7 @@
 </template>
 
 <script lang="ts">
-import Vue, { PropType } from 'vue'
+import { defineComponent, type PropType } from 'vue'
 import { mapState } from 'vuex'
 import eventBus from '@/utils/eventBus'
 import runAnimation from '@/utils/runAnimation'
@@ -35,7 +35,7 @@ interface CursorsMap {
   [key: string]: string
 }
 
-export default Vue.extend({
+export default defineComponent({
   props: {
     active: {
       type: Boolean,
@@ -199,7 +199,8 @@ export default Vue.extend({
 
     getCursor(): CursorsMap {
       const { angleToCursor, initialAngle, pointList, curComponent } = this
-      const rotate = mod360(((curComponent as ComponentData).style as ComponentStyle).rotate || 0) // 取余 360
+      if (!curComponent?.style) return {}
+      const rotate = mod360((curComponent.style.rotate as number) || 0) // 取余 360
       const result: CursorsMap = {}
       let lastMatchIndex = -1 // 从上一个命中的角度的索引开始匹配下一个，降低时间复杂度
 
@@ -269,7 +270,7 @@ export default Vue.extend({
           // 后面两个参数代表鼠标移动方向
           // curY - startY > 0 true 表示向下移动 false 表示向上移动
           // curX - startX > 0 true 表示向右移动 false 表示向左移动
-          eventBus.emit('move', curY - startY > 0, curX - startX > 0)
+          eventBus.emit('move', { isDownward: curY - startY > 0, isRightward: curX - startX > 0 })
         })
       }
 
@@ -373,7 +374,7 @@ export default Vue.extend({
       if (this.element.component != 'Group') return false
       const ratates = [0, 90, 180, 360]
       for (const component of this.element.propValue as ComponentData[]) {
-        if (!ratates.includes(mod360(parseInt(component.style.rotate || '0')))) {
+        if (!ratates.includes(mod360(parseInt(String(component?.style?.rotate || '0'))))) {
           return true
         }
       }
