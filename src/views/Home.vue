@@ -55,7 +55,7 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
 import { ChevronBack, ChevronForward } from '@vicons/ionicons5'
 import Editor from '@/components/Editor/index'
 import ComponentList from '@/components/ComponentList' // 左侧列表组件
@@ -71,6 +71,8 @@ import RealTimeComponentList from '@/components/RealTimeComponentList'
 import CanvasAttr from '@/components/CanvasAttr'
 import { changeComponentSizeWithScale } from '@/utils/changeComponentsSizeWithScale'
 import { setDefaultcomponentData } from '@/store/snapshot'
+import type { ComponentData } from '@/types/component'
+import type { EditorState } from '@/types/store'
 
 export default {
   components: {
@@ -84,7 +86,7 @@ export default {
     ChevronBack,
     ChevronForward,
   },
-  data() {
+  data(): { activeName: string; reSelectAnimateIndex: number | undefined; leftList: boolean } {
     return {
       activeName: 'attr',
       reSelectAnimateIndex: undefined,
@@ -92,16 +94,16 @@ export default {
     }
   },
   computed: {
-    ...mapState([
-      'componentData',
-      'curComponent',
-      'isClickComponent',
-      'canvasStyleData',
-      'editor',
-      'rightList',
-      'isDarkMode',
-    ]),
-    scale() {
+    ...mapState({
+      componentData: (state: EditorState) => state.componentData,
+      curComponent: (state: EditorState) => state.curComponent,
+      isClickComponent: (state: EditorState) => state.isClickComponent,
+      canvasStyleData: (state: EditorState) => state.canvasStyleData,
+      editor: (state: EditorState) => state.editor,
+      rightList: (state: EditorState) => state.rightList,
+      isDarkMode: (state: EditorState) => state.isDarkMode,
+    }),
+    scale(): number {
       return this.canvasStyleData.scale / 100
     },
   },
@@ -117,26 +119,30 @@ export default {
     }
   },
   methods: {
-    restore() {
+    restore(): void {
       // 用保存的数据恢复画布
-      if (localStorage.getItem('canvasData')) {
-        setDefaultcomponentData(JSON.parse(localStorage.getItem('canvasData')))
-        this.$store.commit('setComponentData', JSON.parse(localStorage.getItem('canvasData')))
+      const canvasData = localStorage.getItem('canvasData')
+      if (canvasData) {
+        const parsedData: ComponentData[] = JSON.parse(canvasData)
+        setDefaultcomponentData(parsedData)
+        this.$store.commit('setComponentData', parsedData)
       }
 
-      if (localStorage.getItem('canvasStyle')) {
-        this.$store.commit('setCanvasStyle', JSON.parse(localStorage.getItem('canvasStyle')))
+      const canvasStyle = localStorage.getItem('canvasStyle')
+      if (canvasStyle) {
+        this.$store.commit('setCanvasStyle', JSON.parse(canvasStyle))
       }
     },
 
-    handleDrop(e) {
+    handleDrop(e: DragEvent): void {
       e.preventDefault()
       e.stopPropagation()
 
-      const index = e.dataTransfer.getData('index')
+      const index = e.dataTransfer?.getData('index')
+      if (!this.editor) return
       const rectInfo = this.editor.getBoundingClientRect()
-      if (index && componentList[index]) {
-        const component = deepCopy(componentList[index])
+      if (index && componentList[parseInt(index)]) {
+        const component = deepCopy(componentList[parseInt(index)]) as ComponentData
         if (!component.style) {
           component.style = {}
         }
@@ -152,32 +158,34 @@ export default {
       }
     },
 
-    handleDragOver(e) {
+    handleDragOver(e: DragEvent): void {
       e.preventDefault()
-      e.dataTransfer.dropEffect = 'copy'
+      if (e.dataTransfer) {
+        e.dataTransfer.dropEffect = 'copy'
+      }
     },
 
-    handleMouseDown(e) {
+    handleMouseDown(e: MouseEvent): void {
       e.stopPropagation()
       this.$store.commit('setClickComponentStatus', false)
       this.$store.commit('setInEditorStatus', true)
     },
 
-    deselectCurComponent(e) {
+    deselectCurComponent(e: MouseEvent): void {
       if (!this.isClickComponent) {
         this.$store.commit('setCurComponent', { component: null, index: null })
       }
 
       // 0 左击 1 滚轮 2 右击
-      if (e.button != 2) {
+      if (e.button !== 2) {
         this.$store.commit('hideContextMenu')
       }
     },
-    isShowLeft() {
-      let newleftList = !this.leftList
+    isShowLeft(): void {
+      const newleftList = !this.leftList
       this.leftList = newleftList
     },
-    isShowRight() {
+    isShowRight(): void {
       this.$store.commit('isShowRightList')
     },
   },

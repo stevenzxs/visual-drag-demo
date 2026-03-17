@@ -2,6 +2,12 @@
   <router-view />
 </template>
 
+<script lang="ts">
+export default {
+  name: 'App',
+}
+</script>
+
 <style>
 #app {
   font-family: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Hiragino Sans GB', 'Heiti SC', 'Microsoft YaHei',

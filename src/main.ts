@@ -1,4 +1,5 @@
 import { createApp } from 'vue'
+import type { App as VueApp } from 'vue'
 import naive, { createDiscreteApi } from 'naive-ui'
 import App from './App.vue'
 import store from './store'
@@ -11,7 +12,7 @@ import '@/styles/reset.css'
 import '@/styles/global.scss'
 import '@/styles/dark.scss'
 
-const app = createApp(App)
+const app: VueApp = createApp(App)
 
 // 注册自定义组件
 registerCustomComponents(app)
