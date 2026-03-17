@@ -36,7 +36,7 @@ export default defineComponent({
   directives: {
     focus: {
       // 指令的定义
-      inserted(el: HTMLElement) {
+      mounted(el: HTMLElement) {
         // 聚焦元素
         el.querySelector('input')?.focus()
       },
@@ -57,7 +57,7 @@ export default defineComponent({
   },
   computed: {
     tableData(): string[][] {
-      return this.$store.state.curComponent.propValue.data
+      return this.$store.state.curComponent?.propValue?.data || []
     },
   },
   methods: {
