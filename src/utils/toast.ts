@@ -1,4 +1,6 @@
-export default function toast(message = '', type = 'error', duration = 1500) {
+export type ToastType = 'error' | 'success' | 'warning' | 'info'
+
+export default function toast(message: string = '', type: ToastType = 'error', duration: number = 1500): void {
   if (window.$message) {
     if (type === 'error') {
       window.$message.error(message, { duration })
