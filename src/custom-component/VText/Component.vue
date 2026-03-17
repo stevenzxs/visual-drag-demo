@@ -26,7 +26,7 @@
 
 <script>
 import { mapState } from 'vuex'
-import { keycodes } from '@/utils/shortcutKey.js'
+import { keycodes } from '@/utils/shortcutKey'
 import request from '@/utils/request'
 import OnEvent from '../common/OnEvent'
 import eventBus from '@/utils/eventBus'

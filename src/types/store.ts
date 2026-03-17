@@ -1,5 +1,5 @@
 // Store 相关类型
-import type { ComponentData, CanvasStyleData, ContextMenuState } from './component'
+import type { ComponentData, CanvasStyleData } from './component'
 
 export interface EditorState {
   componentData: ComponentData[]
@@ -10,7 +10,9 @@ export interface EditorState {
   isClickComponent: boolean
   rightList: boolean
   isDarkMode: boolean
-  isInEdiotr: boolean
+  isInEditor: boolean
+  editMode: string
+  lastScale: number
   snapshotData: ComponentData[][]
   snapshotIndex: number
   menuTop: number
