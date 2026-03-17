@@ -1,4 +1,16 @@
-const animationClassData = [
+export interface AnimationClassItem {
+  label: string
+  value: string
+  pending?: boolean
+  animationTime?: number
+}
+
+export interface AnimationClassCategory {
+  label: string
+  children: AnimationClassItem[]
+}
+
+const animationClassData: AnimationClassCategory[] = [
   {
     label: '进入',
     children: [

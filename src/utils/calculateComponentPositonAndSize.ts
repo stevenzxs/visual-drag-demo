@@ -1,7 +1,21 @@
 /* eslint-disable no-lonely-if */
 import { calculateRotatedPointCoordinate, getCenterPoint } from './translate'
+import type { Point, Style } from './translate'
 
-const funcs = {
+export interface PointInfo {
+  symmetricPoint: Point
+  curPoint?: Point
+}
+
+type CalculateFunc = (
+  style: Style,
+  curPositon: Point,
+  proportion: number,
+  needLockProportion: boolean,
+  pointInfo: PointInfo,
+) => void
+
+const funcs: Record<string, CalculateFunc> = {
   lt: calculateLeftTop,
   t: calculateTop,
   rt: calculateRightTop,
@@ -12,7 +26,13 @@ const funcs = {
   l: calculateLeft,
 }
 
-function calculateLeftTop(style, curPositon, proportion, needLockProportion, pointInfo) {
+function calculateLeftTop(
+  style: Style,
+  curPositon: Point,
+  proportion: number,
+  needLockProportion: boolean,
+  pointInfo: PointInfo,
+) {
   const { symmetricPoint } = pointInfo
   let newCenterPoint = getCenterPoint(curPositon, symmetricPoint)
   let newTopLeftPoint = calculateRotatedPointCoordinate(curPositon, newCenterPoint, -style.rotate)
@@ -50,7 +70,13 @@ function calculateLeftTop(style, curPositon, proportion, needLockProportion, poi
   }
 }
 
-function calculateRightTop(style, curPositon, proportion, needLockProportion, pointInfo) {
+function calculateRightTop(
+  style: Style,
+  curPositon: Point,
+  proportion: number,
+  needLockProportion: boolean,
+  pointInfo: PointInfo,
+) {
   const { symmetricPoint } = pointInfo
   let newCenterPoint = getCenterPoint(curPositon, symmetricPoint)
   let newTopRightPoint = calculateRotatedPointCoordinate(curPositon, newCenterPoint, -style.rotate)
@@ -85,7 +111,13 @@ function calculateRightTop(style, curPositon, proportion, needLockProportion, po
   }
 }
 
-function calculateRightBottom(style, curPositon, proportion, needLockProportion, pointInfo) {
+function calculateRightBottom(
+  style: Style,
+  curPositon: Point,
+  proportion: number,
+  needLockProportion: boolean,
+  pointInfo: PointInfo,
+) {
   const { symmetricPoint } = pointInfo
   let newCenterPoint = getCenterPoint(curPositon, symmetricPoint)
   let newTopLeftPoint = calculateRotatedPointCoordinate(symmetricPoint, newCenterPoint, -style.rotate)
@@ -120,7 +152,13 @@ function calculateRightBottom(style, curPositon, proportion, needLockProportion,
   }
 }
 
-function calculateLeftBottom(style, curPositon, proportion, needLockProportion, pointInfo) {
+function calculateLeftBottom(
+  style: Style,
+  curPositon: Point,
+  proportion: number,
+  needLockProportion: boolean,
+  pointInfo: PointInfo,
+) {
   const { symmetricPoint } = pointInfo
   let newCenterPoint = getCenterPoint(curPositon, symmetricPoint)
   let newTopRightPoint = calculateRotatedPointCoordinate(symmetricPoint, newCenterPoint, -style.rotate)
@@ -155,19 +193,25 @@ function calculateLeftBottom(style, curPositon, proportion, needLockProportion, 
   }
 }
 
-function calculateTop(style, curPositon, proportion, needLockProportion, pointInfo) {
+function calculateTop(
+  style: Style,
+  curPositon: Point,
+  proportion: number,
+  needLockProportion: boolean,
+  pointInfo: PointInfo,
+) {
   const { symmetricPoint, curPoint } = pointInfo
   // 由于用户拉伸时是以任意角度拉伸的，所以在求得旋转前的坐标时，只取 y 坐标（这里的 x 坐标可能是任意值），x 坐标用 curPoint 的。
   // 这个中心点（第二个参数）用 curPoint, center, symmetricPoint 都可以，只要他们在一条直线上就行
-  const rotatedcurPositon = calculateRotatedPointCoordinate(curPositon, curPoint, -style.rotate)
+  const rotatedcurPositon = calculateRotatedPointCoordinate(curPositon, curPoint!, -style.rotate)
 
   // 算出旋转前 y 坐标，再用 curPoint 的 x 坐标，重新计算它们旋转后对应的坐标
   const rotatedTopMiddlePoint = calculateRotatedPointCoordinate(
     {
-      x: curPoint.x,
+      x: curPoint!.x,
       y: rotatedcurPositon.y,
     },
-    curPoint,
+    curPoint!,
     style.rotate,
   )
 
@@ -193,15 +237,21 @@ function calculateTop(style, curPositon, proportion, needLockProportion, pointIn
   style.left = Math.round(newCenter.x - style.width / 2)
 }
 
-function calculateRight(style, curPositon, proportion, needLockProportion, pointInfo) {
+function calculateRight(
+  style: Style,
+  curPositon: Point,
+  proportion: number,
+  needLockProportion: boolean,
+  pointInfo: PointInfo,
+) {
   const { symmetricPoint, curPoint } = pointInfo
-  const rotatedcurPositon = calculateRotatedPointCoordinate(curPositon, curPoint, -style.rotate)
+  const rotatedcurPositon = calculateRotatedPointCoordinate(curPositon, curPoint!, -style.rotate)
   const rotatedRightMiddlePoint = calculateRotatedPointCoordinate(
     {
       x: rotatedcurPositon.x,
-      y: curPoint.y,
+      y: curPoint!.y,
     },
-    curPoint,
+    curPoint!,
     style.rotate,
   )
 
@@ -226,15 +276,21 @@ function calculateRight(style, curPositon, proportion, needLockProportion, point
   style.left = Math.round(newCenter.x - newWidth / 2)
 }
 
-function calculateBottom(style, curPositon, proportion, needLockProportion, pointInfo) {
+function calculateBottom(
+  style: Style,
+  curPositon: Point,
+  proportion: number,
+  needLockProportion: boolean,
+  pointInfo: PointInfo,
+) {
   const { symmetricPoint, curPoint } = pointInfo
-  const rotatedcurPositon = calculateRotatedPointCoordinate(curPositon, curPoint, -style.rotate)
+  const rotatedcurPositon = calculateRotatedPointCoordinate(curPositon, curPoint!, -style.rotate)
   const rotatedBottomMiddlePoint = calculateRotatedPointCoordinate(
     {
-      x: curPoint.x,
+      x: curPoint!.x,
       y: rotatedcurPositon.y,
     },
-    curPoint,
+    curPoint!,
     style.rotate,
   )
 
@@ -259,15 +315,21 @@ function calculateBottom(style, curPositon, proportion, needLockProportion, poin
   style.left = Math.round(newCenter.x - style.width / 2)
 }
 
-function calculateLeft(style, curPositon, proportion, needLockProportion, pointInfo) {
+function calculateLeft(
+  style: Style,
+  curPositon: Point,
+  proportion: number,
+  needLockProportion: boolean,
+  pointInfo: PointInfo,
+) {
   const { symmetricPoint, curPoint } = pointInfo
-  const rotatedcurPositon = calculateRotatedPointCoordinate(curPositon, curPoint, -style.rotate)
+  const rotatedcurPositon = calculateRotatedPointCoordinate(curPositon, curPoint!, -style.rotate)
   const rotatedLeftMiddlePoint = calculateRotatedPointCoordinate(
     {
       x: rotatedcurPositon.x,
-      y: curPoint.y,
+      y: curPoint!.y,
     },
-    curPoint,
+    curPoint!,
     style.rotate,
   )
 
@@ -292,12 +354,12 @@ function calculateLeft(style, curPositon, proportion, needLockProportion, pointI
 }
 
 export default function calculateComponentPositonAndSize(
-  name,
-  style,
-  curPositon,
-  proportion,
-  needLockProportion,
-  pointInfo,
-) {
+  name: string,
+  style: Style,
+  curPositon: Point,
+  proportion: number,
+  needLockProportion: boolean,
+  pointInfo: PointInfo,
+): void {
   funcs[name](style, curPositon, proportion, needLockProportion, pointInfo)
 }

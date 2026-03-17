@@ -1,9 +1,26 @@
 import { $ } from './utils'
 import { mod360 } from './translate'
+import type { Style } from './translate'
+
+export interface Component {
+  id: string | number
+  style: Style
+  groupStyle: Record<string, string>
+}
+
+export interface Rect {
+  left: number
+  top: number
+  width: number
+  height: number
+}
 
 // 将组合中的各个子组件拆分出来，并计算它们新的 style
-export default function decomposeComponent(component, editorRect, parentStyle) {
-  const componentRect = $(`#component${component.id}`).getBoundingClientRect()
+export default function decomposeComponent(component: Component, editorRect: Rect, parentStyle: Style): void {
+  const element = $(`#component${component.id}`)
+  if (!element) return
+
+  const componentRect = element.getBoundingClientRect()
   // 获取元素的中心点坐标
   const center = {
     x: componentRect.left - editorRect.left + componentRect.width / 2,
