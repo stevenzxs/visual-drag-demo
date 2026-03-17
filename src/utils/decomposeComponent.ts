@@ -19,6 +19,7 @@ export interface Rect {
 export default function decomposeComponent(component: Component, editorRect: Rect, parentStyle: Style): void {
   const element = $(`#component${component.id}`)
   if (!element) return
+  if (!component.style || !parentStyle) return
 
   const componentRect = element.getBoundingClientRect()
   // 获取元素的中心点坐标
