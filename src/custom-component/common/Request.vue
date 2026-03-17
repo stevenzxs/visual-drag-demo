@@ -47,18 +47,20 @@
   </n-collapse-item>
 </template>
 
-<script>
+<script lang="ts">
+import { defineComponent } from 'vue'
 import { urlRE, getURL } from '@/utils/request'
+import type { ComponentRequest } from '@/types/component'
 
-export default {
-  data() {
+export default defineComponent({
+  data(): { methodOptions: string[]; dataOptions: string[] } {
     return {
       methodOptions: ['GET', 'POST', 'PUT', 'DELETE'],
       dataOptions: ['object', 'array', 'string'],
     }
   },
   computed: {
-    request() {
+    request(): ComponentRequest {
       return this.$store.state.curComponent.request
     },
   },
@@ -71,7 +73,7 @@ export default {
       this.request.data.push(['', ''])
     },
 
-    deleteData(index) {
+    deleteData(index: number) {
       this.request.data.splice(index, 1)
     },
 
@@ -90,7 +92,7 @@ export default {
       }
     },
   },
-}
+})
 </script>
 
 <style lang="scss" scoped>

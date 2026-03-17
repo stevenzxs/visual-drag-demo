@@ -49,11 +49,20 @@
   </n-collapse-item>
 </template>
 
-<script>
+<script lang="ts">
+import { defineComponent } from 'vue'
 import { styleMap, optionMap, selectKey } from '@/utils/attr'
+import type { ComponentData, ComponentStyle } from '@/types/component'
 
-export default {
-  data() {
+export default defineComponent({
+  data(): {
+    optionMap: Record<string, { label: string; value: string }[]>
+    selectKey: string[]
+    styleMap: Record<string, string>
+    eventOptions: { label: string; value: string }[]
+    oldOpacity: string
+    oldBackgroundColor: string
+  } {
     return {
       optionMap,
       selectKey,
@@ -70,51 +79,52 @@ export default {
     linkage() {
       return this.$store.state.curComponent.linkage
     },
-    componentData() {
+    componentData(): ComponentData[] {
       return this.$store.state.componentData
     },
-    curComponent() {
+    curComponent(): ComponentData {
       return this.$store.state.curComponent
     },
   },
   methods: {
-    onEnter(index) {
-      this.oldOpacity = this.componentData[index].style.opacity
-      this.oldBackgroundColor = this.componentData[index].style.backgroundColor
+    onEnter(index: number) {
+      this.oldOpacity = this.componentData[index].style.opacity!
+      this.oldBackgroundColor = this.componentData[index].style.backgroundColor!
       this.componentData[index].style.opacity = '.3'
       this.componentData[index].style.backgroundColor = '#409EFF'
     },
 
-    onOut(index) {
+    onOut(index: number) {
       this.componentData[index].style.opacity = this.oldOpacity
       this.componentData[index].style.backgroundColor = this.oldBackgroundColor
     },
 
-    isIncludesColor(str) {
+    isIncludesColor(str: string) {
       return str.toLowerCase().includes('color')
     },
 
-    addAttr(style) {
+    addAttr(style: Array<{ key: string; value: any }>) {
       style.push({ key: '', value: '' })
     },
 
     addComponent() {
       this.linkage.data.push({
         id: '',
+        label: '',
         event: '',
         style: [{ key: '', value: '' }],
       })
     },
 
-    deleteData(style, index) {
+    deleteData(style: Array<{ key: string; value: any }>, index: number) {
       style.splice(index, 1)
     },
 
-    deleteLinkageData(index) {
+    deleteLinkageData(index: number) {
       this.linkage.data.splice(index, 1)
     },
   },
-}
+})
 </script>
 
 <style lang="scss" scoped>

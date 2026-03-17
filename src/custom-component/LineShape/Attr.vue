@@ -4,10 +4,11 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import { defineComponent } from 'vue'
 import CommonAttr from '@/custom-component/common/CommonAttr.vue'
 
-export default {
+export default defineComponent({
   components: { CommonAttr },
-}
+})
 </script>

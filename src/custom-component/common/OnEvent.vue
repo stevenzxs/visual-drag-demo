@@ -1,15 +1,17 @@
-<script>
+<script lang="ts">
+import type { PropType } from 'vue'
 import eventBus from '@/utils/eventBus'
+import type { ComponentData, ComponentLinkage, ComponentStyle } from '@/types/component'
 
 export default {
   props: {
     linkage: {
-      type: Object,
-      default: () => {},
+      type: Object as PropType<ComponentLinkage>,
+      default: () => ({}),
     },
     element: {
-      type: Object,
-      default: () => {},
+      type: Object as PropType<ComponentData>,
+      default: () => ({}),
     },
   },
   created() {
@@ -31,7 +33,7 @@ export default {
     }
   },
   methods: {
-    changeStyle(data = []) {
+    changeStyle(data: Array<{ style: Array<{ key: keyof ComponentStyle; value: any }> }> = []) {
       data.forEach((item) => {
         item.style.forEach((e) => {
           if (e.key) {
@@ -41,12 +43,12 @@ export default {
       })
     },
 
-    onClick(componentId) {
+    onClick(componentId: string) {
       const data = this.linkage.data.filter((item) => item.id === componentId && item.event === 'v-click')
       this.changeStyle(data)
     },
 
-    onHover(componentId) {
+    onHover(componentId: string) {
       const data = this.linkage.data.filter((item) => item.id === componentId && item.event === 'v-hover')
       this.changeStyle(data)
     },

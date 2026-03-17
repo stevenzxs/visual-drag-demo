@@ -13,16 +13,17 @@
   </div>
 </template>
 
-<script>
-import CommonAttr from '@/custom-component/common/CommonAttr'
-import EditTable from './EditTable'
+<script lang="ts">
+import { defineComponent } from 'vue'
+import CommonAttr from '@/custom-component/common/CommonAttr.vue'
+import EditTable from './EditTable.vue'
 
-export default {
+export default defineComponent({
   components: { EditTable, CommonAttr },
   computed: {
-    propValue() {
+    propValue(): Record<string, any> {
       return this.$store.state.curComponent.propValue
     },
   },
-}
+})
 </script>

@@ -55,14 +55,22 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import { defineComponent } from 'vue'
 import ace from 'ace-builds'
 import 'ace-builds/src-min-noconflict/theme-chrome'
 import 'ace-builds/src-min-noconflict/mode-json5'
 import CommonAttr from '@/custom-component/common/CommonAttr.vue'
-export default {
+import type { ComponentData } from '@/types/component'
+import type { AceEditor } from '@/types'
+
+export default defineComponent({
   components: { CommonAttr },
-  data() {
+  data(): {
+    dialogVisible: boolean
+    chartOptions: { key: string; label: string }[]
+    editor?: AceEditor
+  } {
     return {
       dialogVisible: false,
       chartOptions: [
@@ -82,10 +90,10 @@ export default {
     }
   },
   computed: {
-    curComponent() {
+    curComponent(): ComponentData {
       return this.$store.state.curComponent
     },
-    option() {
+    option(): Record<string, any> {
       return this.$store.state.curComponent.propValue.option
     },
   },
@@ -94,7 +102,7 @@ export default {
       this.dialogVisible = !this.dialogVisible
       this.$nextTick(() => {
         ace.config.set('basePath', 'https://cdnjs.cloudflare.com/ajax/libs/ace/1.4.14/')
-        this.editor = ace.edit(this.$refs.ace, {
+        this.editor = ace.edit(this.$refs.ace as HTMLElement, {
           maxLines: 28,
           minLines: 28,
           fontSize: 14,
@@ -107,22 +115,22 @@ export default {
           enableSnippets: true,
         })
         // 初始化图表数据在editor中
-        let data = JSON.stringify(this.curComponent.propValue.option.series.data)
-        let xAxis = JSON.stringify(this.curComponent.propValue.option.xAxis.data)
+        const data = JSON.stringify(this.curComponent.propValue.option.series.data)
+        const xAxis = JSON.stringify(this.curComponent.propValue.option.xAxis.data)
         this.editor.setValue(`${data}\n${xAxis}`)
       })
     },
 
     // 寻找数组[]
-    findstring(str, ch1, ch2) {
+    findstring(str: string, ch1: string, ch2: string) {
       return str.substr(str.indexOf(ch1), str.indexOf(ch2) + 1)
     },
 
     // 更新数据editor中的数据修改
     updatedata() {
-      let str = this.editor.getValue()
-      let Arrdata = this.findstring(str, '[', ']')
-      let ArrXAxis = this.findstring(str.substr(str.indexOf(']') + 1), '[', ']')
+      const str = this.editor!.getValue()
+      const Arrdata = this.findstring(str, '[', ']')
+      const ArrXAxis = this.findstring(str.substr(str.indexOf(']') + 1), '[', ']')
       this.curComponent.propValue.option.series.data = JSON.parse(Arrdata)
       this.curComponent.propValue.option.xAxis.data = JSON.parse(ArrXAxis)
       window.$message.success('更新成功')
@@ -130,11 +138,11 @@ export default {
     },
 
     // 更换表格类型
-    selectChart(chart) {
+    selectChart(chart: string) {
       this.curComponent.propValue.option.series.type = chart
     },
   },
-}
+})
 </script>
 
 <style>

@@ -38,7 +38,8 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import { defineComponent } from 'vue'
 import {
   styleData,
   textAlignOptions,
@@ -47,12 +48,22 @@ import {
   selectKey,
   optionMap,
 } from '@/utils/attr'
-import Request from './Request'
-import Linkage from './Linkage'
+import Request from './Request.vue'
+import Linkage from './Linkage.vue'
+import type { ComponentData } from '@/types/component'
 
-export default {
+export default defineComponent({
   components: { Request, Linkage },
-  data() {
+  data(): {
+    optionMap: Record<string, { label: string; value: string }[]>
+    styleData: { key: string; label: string }[]
+    textAlignOptions: { label: string; value: string }[]
+    borderStyleOptions: { label: string; value: string }[]
+    verticalAlignOptions: { label: string; value: string }[]
+    selectKey: string[]
+    activeNames: string[]
+    initialStyle?: Record<string, any>
+  } {
     return {
       optionMap,
       styleData,
@@ -64,7 +75,7 @@ export default {
     }
   },
   computed: {
-    styleKeys() {
+    styleKeys(): { key: string; label: string }[] {
       if (this.curComponent) {
         const curComponentStyleKeys = Object.keys(this.curComponent.style)
         return this.styleData.filter((item) => curComponentStyleKeys.includes(item.key))
@@ -72,7 +83,7 @@ export default {
 
       return []
     },
-    curComponent() {
+    curComponent(): ComponentData | null {
       return this.$store.state.curComponent
     },
   },
@@ -85,29 +96,29 @@ export default {
     this.activeNames = this.curComponent.collapseName ? [this.curComponent.collapseName] : []
   },
   methods: {
-    setInitial(style) {
+    setInitial(style: Record<string, any>) {
       this.initialStyle = JSON.parse(JSON.stringify(style))
     },
     setFontSize() {
-      const proportion = this.curComponent.style.fontSize / this.initialStyle.fontSize
+      const proportion = this.curComponent!.style.fontSize! / this.initialStyle!.fontSize
       const updatedStyle = {
-        width: (proportion * this.initialStyle.width).toFixed(4),
-        height: (proportion * this.initialStyle.height).toFixed(4),
-        padding: (proportion * this.initialStyle.padding).toFixed(4),
+        width: parseFloat((proportion * this.initialStyle!.width).toFixed(4)),
+        height: parseFloat((proportion * this.initialStyle!.height).toFixed(4)),
+        padding: parseFloat((proportion * this.initialStyle!.padding).toFixed(4)),
       }
-      this.curComponent.style = { ...this.curComponent.style, ...updatedStyle }
-      this.$store.commit('setShapeStyle', this.curComponent.style)
+      this.curComponent!.style = { ...this.curComponent!.style, ...updatedStyle }
+      this.$store.commit('setShapeStyle', this.curComponent!.style)
       this.$store.commit('recordSnapshot')
     },
-    onChange(names) {
-      this.curComponent.collapseName = names[0]
+    onChange(names: string[]) {
+      this.curComponent!.collapseName = names[0]
     },
 
-    isIncludesColor(str) {
+    isIncludesColor(str: string) {
       return str.toLowerCase().includes('color')
     },
   },
-}
+})
 </script>
 
 <style lang="scss">
