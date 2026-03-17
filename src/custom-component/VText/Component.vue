@@ -24,12 +24,14 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import type { PropType } from 'vue'
 import { mapState } from 'vuex'
 import { keycodes } from '@/utils/shortcutKey'
 import request from '@/utils/request'
-import OnEvent from '../common/OnEvent'
+import OnEvent from '../common/OnEvent.vue'
 import eventBus from '@/utils/eventBus'
+import type { ComponentData, ComponentRequest, ComponentLinkage } from '@/types/component'
 
 export default {
   extends: OnEvent,
@@ -40,20 +42,20 @@ export default {
       default: '',
     },
     request: {
-      type: Object,
+      type: Object as PropType<ComponentRequest>,
       default: () => {},
     },
     element: {
-      type: Object,
+      type: Object as PropType<ComponentData>,
       default: () => {},
     },
     linkage: {
-      type: Object,
+      type: Object as PropType<ComponentLinkage>,
       default: () => {},
     },
   },
   emits: ['input'],
-  data() {
+  data(): { canEdit: boolean; ctrlKey: number; isCtrlDown: boolean; cancelRequest: (() => void) | null } {
     return {
       canEdit: false,
       ctrlKey: 17,
@@ -87,11 +89,12 @@ export default {
       }
     },
 
-    handleInput(e) {
-      this.$emit('input', this.element, e.target.innerHTML)
+    handleInput(e: Event) {
+      const target = e.target as HTMLElement
+      this.$emit('input', this.element, target.innerHTML)
     },
 
-    handleKeydown(e) {
+    handleKeydown(e: KeyboardEvent) {
       // 阻止冒泡，防止触发复制、粘贴组件操作
       this.canEdit && e.stopPropagation()
       if (e.keyCode == this.ctrlKey) {
@@ -104,7 +107,7 @@ export default {
       }
     },
 
-    handleKeyup(e) {
+    handleKeyup(e: KeyboardEvent) {
       // 阻止冒泡，防止触发复制、粘贴组件操作
       this.canEdit && e.stopPropagation()
       if (e.keyCode == this.ctrlKey) {
@@ -112,28 +115,30 @@ export default {
       }
     },
 
-    handleMousedown(e) {
+    handleMousedown(e: MouseEvent) {
       if (this.canEdit) {
         e.stopPropagation()
       }
     },
 
-    clearStyle(e) {
+    clearStyle(e: ClipboardEvent) {
       e.preventDefault()
       const clp = e.clipboardData
-      const text = clp.getData('text/plain') || ''
+      const text = clp?.getData('text/plain') || ''
       if (text !== '') {
         document.execCommand('insertText', false, text)
       }
 
-      this.$emit('input', this.element, e.target.innerHTML)
+      const target = e.target as HTMLElement
+      this.$emit('input', this.element, target.innerHTML)
     },
 
-    handleBlur(e) {
-      this.element.propValue = e.target.innerHTML || '&nbsp;'
-      const html = e.target.innerHTML
+    handleBlur(e: FocusEvent) {
+      const target = e.target as HTMLElement
+      this.element.propValue = target.innerHTML || '&nbsp;'
+      const html = target.innerHTML
       if (html !== '') {
-        this.element.propValue = e.target.innerHTML
+        this.element.propValue = target.innerHTML
       } else {
         this.element.propValue = ''
         this.$nextTick(() => {
@@ -148,15 +153,15 @@ export default {
 
       this.canEdit = true
       // 全选
-      this.selectText(this.$refs.text)
+      this.selectText(this.$refs.text as HTMLElement)
     },
 
-    selectText(element) {
+    selectText(element: HTMLElement) {
       const selection = window.getSelection()
       const range = document.createRange()
       range.selectNodeContents(element)
-      selection.removeAllRanges()
-      selection.addRange(range)
+      selection?.removeAllRanges()
+      selection?.addRange(range)
     },
   },
 }

@@ -4,23 +4,32 @@
   </div>
 </template>
 
-<script>
-import OnEvent from '../common/OnEvent'
+<script lang="ts">
+import type { PropType } from 'vue'
+import OnEvent from '../common/OnEvent.vue'
+import type { ComponentData } from '@/types/component'
 
 export default {
   extends: OnEvent,
   props: {
     propValue: {
-      type: Object,
+      type: Object as PropType<{ url: string; flip: { vertical: boolean; horizontal: boolean } }>,
       required: true,
-      default: () => {},
+      default: () => ({}),
     },
     element: {
-      type: Object,
-      default: () => {},
+      type: Object as PropType<ComponentData>,
+      default: () => ({}),
     },
   },
-  data() {
+  data(): {
+    width: number
+    height: number
+    img: HTMLImageElement | null
+    canvas: HTMLCanvasElement | null
+    ctx: CanvasRenderingContext2D | null
+    isFirst: boolean
+  } {
     return {
       width: 0,
       height: 0,

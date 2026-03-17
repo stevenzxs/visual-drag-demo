@@ -17,19 +17,21 @@
   </div>
 </template>
 
-<script>
-import OnEvent from '../common/OnEvent'
+<script lang="ts">
+import type { PropType } from 'vue'
+import OnEvent from '../common/OnEvent.vue'
+import type { ComponentData } from '@/types/component'
 
 export default {
   extends: OnEvent,
   props: {
     propValue: {
-      type: Array,
+      type: Array as PropType<ComponentData[]>,
       default: () => [],
     },
     element: {
-      type: Object,
-      default: () => {},
+      type: Object as PropType<ComponentData>,
+      default: () => ({}),
     },
   },
 }

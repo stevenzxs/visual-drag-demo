@@ -13,8 +13,10 @@
   </div>
 </template>
 
-<script>
-import OnEvent from '../../common/OnEvent'
+<script lang="ts">
+import type { PropType } from 'vue'
+import OnEvent from '../../common/OnEvent.vue'
+import type { ComponentData } from '@/types/component'
 
 export default {
   extends: OnEvent,
@@ -25,11 +27,11 @@ export default {
       default: '',
     },
     element: {
-      type: Object,
-      default: () => {},
+      type: Object as PropType<ComponentData>,
+      default: () => ({}),
     },
   },
-  data() {
+  data(): { points: string } {
     return {
       points: '',
     }

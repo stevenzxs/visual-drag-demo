@@ -2,8 +2,8 @@
   <div class="line-shape"></div>
 </template>
 
-<script>
-import OnEvent from '../common/OnEvent'
+<script lang="ts">
+import OnEvent from '../common/OnEvent.vue'
 
 export default {
   extends: OnEvent,

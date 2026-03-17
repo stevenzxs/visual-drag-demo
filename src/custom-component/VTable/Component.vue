@@ -15,27 +15,29 @@
   </table>
 </template>
 
-<script>
+<script lang="ts">
+import type { PropType } from 'vue'
 import request from '@/utils/request'
-import OnEvent from '../common/OnEvent'
+import OnEvent from '../common/OnEvent.vue'
+import type { ComponentData, ComponentRequest } from '@/types/component'
 
 export default {
   extends: OnEvent,
   props: {
     propValue: {
-      type: Object,
-      default: () => {},
+      type: Object as PropType<Record<string, any>>,
+      default: () => ({}),
     },
     request: {
-      type: Object,
-      default: () => {},
+      type: Object as PropType<ComponentRequest>,
+      default: () => ({}),
     },
     element: {
-      type: Object,
-      default: () => {},
+      type: Object as PropType<ComponentData>,
+      default: () => ({}),
     },
   },
-  data() {
+  data(): { cancelRequest: (() => void) | null } {
     return {
       cancelRequest: null,
     }
