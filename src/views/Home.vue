@@ -294,6 +294,7 @@ export default {
       right: 0;
       top: 0;
       transition: all 0.3s;
+      overflow-y: auto;
       background-color: var(--main-bg-color);
 
       .n-select {
@@ -322,6 +323,16 @@ export default {
         background-color: var(--placeholder-bg-color);
         color: var(--text-color);
         --n-border-color: var(--border-color);
+      }
+
+      .n-input-number .n-input__input-el,
+      .n-input .n-input__input-el,
+      .n-input .n-input__textarea-el {
+        text-align: left;
+      }
+
+      .n-select .n-base-selection-input {
+        text-align: left;
       }
 
       .n-select-dropdown__option {

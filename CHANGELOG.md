@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **UI 修复**
+  - 修复右侧属性面板无法滚动的问题（添加 `overflow-y: auto`）
+  - 修复右侧属性面板表单内容对齐方式，统一改为左对齐
+
 ## [2.0.0] - 2026-03-16
 
 ### Added
