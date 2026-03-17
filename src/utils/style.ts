@@ -1,5 +1,5 @@
 import { sin, cos, toPercent } from '@/utils/translate'
-import type { Point, Style } from '@/utils/translate'
+import type { Style } from '@/utils/translate'
 
 export interface ShapeStyle {
   width?: string
@@ -141,7 +141,7 @@ export function getCanvasStyle(canvasStyleData: CanvasStyleData): Record<string,
   Object.keys(canvasStyleData)
     .filter((key) => !filterKeys.includes(key))
     .forEach((key) => {
-      result[key] = (canvasStyleData as Record<string, string | number>)[key]
+      result[key] = (canvasStyleData as unknown as Record<string, string | number>)[key]
       if (key === 'fontSize') {
         result[key] += 'px'
       }
@@ -167,9 +167,9 @@ export function createGroupStyle(groupComponent: GroupComponent): void {
     if (!Object.keys(component.groupStyle).length) {
       const style = { ...component.style }
       if (component.component.startsWith('SVG')) {
-        component.groupStyle = getSVGStyle(style)
+        component.groupStyle = getSVGStyle(style) as Record<string, string>
       } else {
-        component.groupStyle = getStyle(style)
+        component.groupStyle = getStyle(style) as Record<string, string>
       }
 
       component.groupStyle.left = toPercent((style.left - parentStyle.left) / parentStyle.width)

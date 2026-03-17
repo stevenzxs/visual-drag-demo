@@ -15,7 +15,7 @@ export default function changeComponentsSizeWithScale(
   scale: number,
   snapshotData: ComponentData[] | null = null,
 ): ComponentData[] | void {
-  const componentData = snapshotData || deepCopy(store.state.componentData)
+  const componentData = (snapshotData || deepCopy(store.state.componentData)) as ComponentData[]
   componentData.forEach((component) => {
     Object.keys(component.style).forEach((key) => {
       if (needToChangeAttrs.includes(key)) {
@@ -65,7 +65,7 @@ const needToChangeAttrs2 = ['width', 'height', 'fontSize', 'padding']
 export function changeComponentSizeWithScale(component: ComponentData): void {
   Object.keys(component.style).forEach((key) => {
     if (needToChangeAttrs2.includes(key)) {
-      if (key === 'fontSize' && component.style[key as keyof Style] === '') return
+      if (key === 'fontSize' && component.style[key as keyof Style] === ('' as never)) return
 
       component.style[key as keyof Style] = format(
         component.style[key as keyof Style] as number,

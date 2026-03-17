@@ -29,27 +29,34 @@
   </div>
 </template>
 
-<script>
-export default {
+<script lang="ts">
+import { defineComponent } from 'vue'
+
+export default defineComponent({
   directives: {
     focus: {
       // 指令的定义
-      inserted(el) {
+      inserted(el: HTMLElement) {
         // 聚焦元素
-        el.querySelector('input').focus()
+        el.querySelector('input')?.focus()
       },
     },
   },
-  data() {
+  data(): {
+    curProperty: string
+    curTd: string
+    canEdit: boolean
+    preCurTd: string // 失焦时 curTd 值为空，这时删除会读不到值，因此用这个变量来代替，用于删除行列
+  } {
     return {
       curProperty: '',
       curTd: '',
       canEdit: false,
-      preCurTd: '', // 失焦时 curTd 值为空，这时删除会读不到值，因此用这个变量来代替，用于删除行列
+      preCurTd: '',
     }
   },
   computed: {
-    tableData() {
+    tableData(): string[][] {
       return this.$store.state.curComponent.propValue.data
     },
   },
@@ -58,7 +65,7 @@ export default {
       this.canEdit = true
     },
 
-    onClick(row, col) {
+    onClick(row: number, col: number) {
       this.curTd = `${row},${col}`
       this.preCurTd = this.curTd
     },
@@ -74,7 +81,7 @@ export default {
         return
       }
 
-      const row = this.preCurTd.split(',')[0]
+      const row = parseInt(this.preCurTd.split(',')[0])
       this.tableData.splice(row, 1)
     },
 
@@ -84,7 +91,7 @@ export default {
 
     addCol() {
       if (this.tableData.length) {
-        this.tableData.forEach((item) => item.push(' '))
+        this.tableData.forEach((item: string[]) => item.push(' '))
       } else {
         this.tableData.push([' '])
       }
@@ -96,13 +103,13 @@ export default {
         return
       }
 
-      const col = this.preCurTd.split(',')[1]
-      this.tableData.forEach((item) => {
+      const col = parseInt(this.preCurTd.split(',')[1])
+      this.tableData.forEach((item: string[]) => {
         item.splice(col, 1)
       })
     },
   },
-}
+})
 </script>
 
 <style lang="scss" scoped>

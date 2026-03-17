@@ -24,8 +24,8 @@ function request(options: RequestOptions): Promise<string> {
 
     xhr.ontimeout = reject
     xhr.onerror = reject
-    xhr.onload = (e: ProgressEvent<XMLHttpRequestEventTarget>) => {
-      resolve((e.target as XMLHttpRequest).response)
+    xhr.onload = function () {
+      resolve(xhr.response)
     }
 
     xhr.send(JSON.stringify(getURLData(options.data, options.paramType)))
@@ -98,7 +98,7 @@ export default function requestWarpper(
         })
         .catch((err: Error | string) => {
           if (window.$message) {
-            window.$message.error((err as Error)?.message || err)
+            window.$message.error((err as Error)?.message || String(err))
           }
         })
     } else {
@@ -119,7 +119,7 @@ export default function requestWarpper(
           })
           .catch((err: Error | string) => {
             if (window.$message) {
-              window.$message.error((err as Error)?.message || err)
+              window.$message.error((err as Error)?.message || String(err))
             }
           })
       }, options.time)
