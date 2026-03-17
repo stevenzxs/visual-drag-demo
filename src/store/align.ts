@@ -33,44 +33,48 @@ export default {
   mutations: {
     leftAlign(state: AlignState) {
       // 左对齐
-      if (state.areaData.components.length > 1) {
+      // 过滤掉没有 style 的组件
+      const validComponents = state.areaData.components.filter((c) => c?.style)
+      if (validComponents.length > 1) {
         // 找到所有组件旋转后最左的边界
         let minLeft = Math.min(
-          ...state.areaData.components.map((component) => {
+          ...validComponents.map((component) => {
             let rotatedStyle = getComponentRotatedStyle(component.style) as RotatedStyle
             return rotatedStyle.left
           }),
         )
 
         // 将所有组件的left值设置为minLeft，进行左对齐
-        state.areaData.components.forEach((component) => {
+        validComponents.forEach((component) => {
           let rotatedStyle = getComponentRotatedStyle(component.style) as RotatedStyle
           let diffX = rotatedStyle.left - minLeft
           changeAlign(component, { left: component.style.left! - diffX })
         })
-      } else if (state.curComponent) {
+      } else if (state.curComponent?.style) {
         let rotateLeft = getComponentRotatedStyle(state.curComponent.style) as RotatedStyle
         let newLeft = state.curComponent.style.left! - rotateLeft.left
         changeAlign(state.curComponent, { left: newLeft })
       }
     },
     rightAlign(state: AlignState) {
-      if (state.areaData.components.length > 1) {
+      // 过滤掉没有 style 的组件
+      const validComponents = state.areaData.components.filter((c) => c?.style)
+      if (validComponents.length > 1) {
         // 找到所有组件旋转后最右的边界
         let maxRight = Math.max(
-          ...state.areaData.components.map((component) => {
+          ...validComponents.map((component) => {
             let rotatedStyle = getComponentRotatedStyle(component.style) as RotatedStyle
             return rotatedStyle.right
           }),
         )
 
         // 将所有组件的right值设置为maxRight，进行右对齐
-        state.areaData.components.forEach((component) => {
+        validComponents.forEach((component) => {
           let rotatedStyle = getComponentRotatedStyle(component.style) as RotatedStyle
           let diffX = maxRight - rotatedStyle.right
           changeAlign(component, { left: component.style.left! + diffX })
         })
-      } else if (state.curComponent) {
+      } else if (state.curComponent?.style) {
         let rotatedStyle = getComponentRotatedStyle(state.curComponent.style) as RotatedStyle
         let newLeft = state.curComponent.style.left! - rotatedStyle.left
         let right = state.canvasStyleData.width + newLeft - rotatedStyle.width
@@ -78,28 +82,26 @@ export default {
       }
     },
     centerAlign(state: AlignState) {
-      if (state.areaData.components.length > 1) {
+      // 过滤掉没有 style 的组件
+      const validComponents = state.areaData.components.filter((c) => c?.style)
+      if (validComponents.length > 1) {
         // 找到所有组件旋转后最左和最右的边界
         let minLeft = Math.min(
-          ...state.areaData.components.map(
-            (component) => (getComponentRotatedStyle(component.style) as RotatedStyle).left,
-          ),
+          ...validComponents.map((component) => (getComponentRotatedStyle(component.style) as RotatedStyle).left),
         )
         let maxRight = Math.max(
-          ...state.areaData.components.map(
-            (component) => (getComponentRotatedStyle(component.style) as RotatedStyle).right,
-          ),
+          ...validComponents.map((component) => (getComponentRotatedStyle(component.style) as RotatedStyle).right),
         )
         let centerX = (minLeft + maxRight) / 2
 
         // 将所有组件水平居中对齐
-        state.areaData.components.forEach((component) => {
+        validComponents.forEach((component) => {
           let rotatedStyle = getComponentRotatedStyle(component.style) as RotatedStyle
           let componentCenterX = (rotatedStyle.left + rotatedStyle.right) / 2
           let diffX = centerX - componentCenterX
           changeAlign(component, { left: component.style.left! + diffX })
         })
-      } else if (state.curComponent) {
+      } else if (state.curComponent?.style) {
         let rotatedStyle = getComponentRotatedStyle(state.curComponent.style) as RotatedStyle
         let canvasCenterX = state.canvasStyleData.width / 2
         let componentCenterX = (rotatedStyle.left + rotatedStyle.right) / 2
@@ -108,43 +110,47 @@ export default {
       }
     },
     topAlign(state: AlignState) {
-      if (state.areaData.components.length > 1) {
+      // 过滤掉没有 style 的组件
+      const validComponents = state.areaData.components.filter((c) => c?.style)
+      if (validComponents.length > 1) {
         // 找到所有组件旋转后最顶的边界
         let minTop = Math.min(
-          ...state.areaData.components.map((component) => {
+          ...validComponents.map((component) => {
             let rotatedStyle = getComponentRotatedStyle(component.style) as RotatedStyle
             return rotatedStyle.top
           }),
         )
         // 将所有组件的top值设置为minTop，进行顶部对齐
-        state.areaData.components.forEach((component) => {
+        validComponents.forEach((component) => {
           let rotatedStyle = getComponentRotatedStyle(component.style) as RotatedStyle
           let diffY = rotatedStyle.top - minTop
           changeAlign(component, { top: component.style.top! - diffY })
         })
-      } else if (state.curComponent) {
+      } else if (state.curComponent?.style) {
         let rotatedStyle = getComponentRotatedStyle(state.curComponent.style) as RotatedStyle
         let newTop = state.curComponent.style.top! - rotatedStyle.top
         changeAlign(state.curComponent, { top: newTop })
       }
     },
     bottomAlign(state: AlignState) {
-      if (state.areaData.components.length > 1) {
+      // 过滤掉没有 style 的组件
+      const validComponents = state.areaData.components.filter((c) => c?.style)
+      if (validComponents.length > 1) {
         // 找到所有组件旋转后最底的边界
         let maxBottom = Math.max(
-          ...state.areaData.components.map((component) => {
+          ...validComponents.map((component) => {
             let rotatedStyle = getComponentRotatedStyle(component.style) as RotatedStyle
             return rotatedStyle.bottom
           }),
         )
 
         // 将所有组件的top值调整，使其底部对齐到maxBottom
-        state.areaData.components.forEach((component) => {
+        validComponents.forEach((component) => {
           let rotatedStyle = getComponentRotatedStyle(component.style) as RotatedStyle
           let diffY = maxBottom - rotatedStyle.bottom
           changeAlign(component, { top: component.style.top! + diffY })
         })
-      } else if (state.curComponent) {
+      } else if (state.curComponent?.style) {
         let rotatedStyle = getComponentRotatedStyle(state.curComponent.style) as RotatedStyle
         let newTop = state.curComponent.style.top! - rotatedStyle.top
         let top = state.canvasStyleData.height + newTop - rotatedStyle.height
@@ -152,28 +158,26 @@ export default {
       }
     },
     middleAlign(state: AlignState) {
-      if (state.areaData.components.length > 1) {
+      // 过滤掉没有 style 的组件
+      const validComponents = state.areaData.components.filter((c) => c?.style)
+      if (validComponents.length > 1) {
         // 找到所有组件旋转后最顶和最底的边界
         let minTop = Math.min(
-          ...state.areaData.components.map(
-            (component) => (getComponentRotatedStyle(component.style) as RotatedStyle).top,
-          ),
+          ...validComponents.map((component) => (getComponentRotatedStyle(component.style) as RotatedStyle).top),
         )
         let maxBottom = Math.max(
-          ...state.areaData.components.map(
-            (component) => (getComponentRotatedStyle(component.style) as RotatedStyle).bottom,
-          ),
+          ...validComponents.map((component) => (getComponentRotatedStyle(component.style) as RotatedStyle).bottom),
         )
         let centerY = (minTop + maxBottom) / 2
 
         // 将所有组件垂直居中对齐
-        state.areaData.components.forEach((component) => {
+        validComponents.forEach((component) => {
           let rotatedStyle = getComponentRotatedStyle(component.style) as RotatedStyle
           let componentCenterY = (rotatedStyle.top + rotatedStyle.bottom) / 2
           let diffY = centerY - componentCenterY
           changeAlign(component, { top: component.style.top! + diffY })
         })
-      } else if (state.curComponent) {
+      } else if (state.curComponent?.style) {
         let rotatedStyle = getComponentRotatedStyle(state.curComponent.style) as RotatedStyle
         let canvasCenterY = state.canvasStyleData.height / 2
         let componentCenterY = (rotatedStyle.top + rotatedStyle.bottom) / 2
@@ -182,7 +186,8 @@ export default {
       }
     },
     verticalSpacing(state: AlignState) {
-      const { components } = state.areaData
+      // 过滤掉没有 style 的组件
+      const components = state.areaData.components.filter((c) => c?.style)
       if (components.length > 2) {
         // 获取最上面的组件的 top 值和最下面的组件的 bottom 值
         let totalHeight = 0
@@ -209,7 +214,8 @@ export default {
       }
     },
     horizontalSpacing(state: AlignState) {
-      const { components } = state.areaData
+      // 过滤掉没有 style 的组件
+      const components = state.areaData.components.filter((c) => c?.style)
       if (components.length > 2) {
         // 获取所有组件的宽度总和
         let totalWidth = 0
