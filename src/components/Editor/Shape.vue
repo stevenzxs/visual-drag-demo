@@ -1,11 +1,15 @@
 <template>
   <div class="shape" :class="{ active }" @click="selectCurComponent" @mousedown="handleMouseDownOnShape">
-    <span v-show="isActive()" class="iconfont icon-xiangyouxuanzhuan" @mousedown="handleRotate"></span>
+    <span
+      :class="['iconfont', 'icon-xiangyouxuanzhuan', { 'control-hidden': !isActive() }]"
+      @mousedown="handleRotate"
+    ></span>
     <span v-show="element.isLock" class="iconfont icon-suo"></span>
     <div
-      v-for="item in isActive() ? getPointList() : []"
+      v-for="item in getPointList()"
       :key="item"
       class="shape-point"
+      :class="{ 'control-hidden': !isActive() }"
       :style="getPointStyle(item)"
       @mousedown="handleMouseDownOnPoint(item, $event)"
     ></div>
@@ -397,6 +401,13 @@ export default defineComponent({
 .active {
   outline: 1px solid #70c0ff;
   user-select: none;
+  transition: outline 0.15s ease;
+}
+
+// 使用 visibility 替代 v-show 的 display:none，避免布局抖动
+.control-hidden {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .shape-point {
