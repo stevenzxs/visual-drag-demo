@@ -133,16 +133,17 @@ const data = {
         padding,
       }: { top?: number; left?: number; width?: number; height?: number; rotate?: number; padding?: number },
     ) {
-      if (top !== undefined && curComponent) curComponent.style.top = Math.round(top)
-      if (left !== undefined && curComponent) curComponent.style.left = Math.round(left)
-      if (width && curComponent) curComponent.style.width = Math.round(width)
-      if (padding !== undefined && curComponent) curComponent.style.padding = Math.round(padding)
-      if (height && curComponent) curComponent.style.height = Math.round(height)
-      if (rotate && curComponent) curComponent.style.rotate = Math.round(rotate)
+      if (!curComponent?.style) return
+      if (top !== undefined) curComponent.style.top = Math.round(top)
+      if (left !== undefined) curComponent.style.left = Math.round(left)
+      if (width) curComponent.style.width = Math.round(width)
+      if (padding !== undefined) curComponent.style.padding = Math.round(padding)
+      if (height) curComponent.style.height = Math.round(height)
+      if (rotate) curComponent.style.rotate = Math.round(rotate)
     },
 
     setShapeSingleStyle({ curComponent }: StoreState, { key, value }: { key: string; value: any }) {
-      if (curComponent) {
+      if (curComponent?.style) {
         curComponent.style[key] = value
       }
     },
