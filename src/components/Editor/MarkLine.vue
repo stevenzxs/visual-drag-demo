@@ -11,15 +11,40 @@
   </div>
 </template>
 
-<script>
-import eventBus from '@/utils/eventBus'
+<script lang="ts">
+import Vue from 'vue'
 import { mapState } from 'vuex'
+import eventBus from '@/utils/eventBus'
 import { getComponentRotatedStyle } from '@/utils/style'
+import type { ComponentData, ComponentStyle } from '@/types'
+import type { RotatedStyle } from '@/utils/style'
 
-export default {
+interface LineStatus {
+  xt: boolean
+  xc: boolean
+  xb: boolean
+  yl: boolean
+  yc: boolean
+  yr: boolean
+}
+
+interface LineCondition {
+  isNearly: boolean
+  lineNode: HTMLElement
+  line: string
+  dragShift: number
+  lineShift: number
+}
+
+interface LineConditions {
+  top: LineCondition[]
+  left: LineCondition[]
+}
+
+export default Vue.extend({
   data() {
     return {
-      lines: ['xt', 'xc', 'xb', 'yl', 'yc', 'yr'], // 分别对应三条横线和三条竖线
+      lines: ['xt', 'xc', 'xb', 'yl', 'yc', 'yr'] as string[], // 分别对应三条横线和三条竖线
       diff: 3, // 相距 dff 像素将自动吸附
       lineStatus: {
         xt: false,
@@ -28,13 +53,15 @@ export default {
         yl: false,
         yc: false,
         yr: false,
-      },
+      } as LineStatus,
     }
   },
-  computed: mapState(['curComponent', 'componentData']),
+  computed: {
+    ...mapState(['curComponent', 'componentData']),
+  },
   mounted() {
     // 监听元素移动和不移动的事件
-    eventBus.on('move', (isDownward, isRightward) => {
+    eventBus.on('move', (isDownward: boolean, isRightward: boolean) => {
       this.showLine(isDownward, isRightward)
     })
 
@@ -43,16 +70,16 @@ export default {
     })
   },
   methods: {
-    hideLine() {
+    hideLine(): void {
       Object.keys(this.lineStatus).forEach((line) => {
-        this.lineStatus[line] = false
+        this.lineStatus[line as keyof LineStatus] = false
       })
     },
 
-    showLine(isDownward, isRightward) {
-      const lines = this.$refs
-      const components = this.componentData
-      const curComponentStyle = getComponentRotatedStyle(this.curComponent.style)
+    showLine(isDownward: boolean, isRightward: boolean): void {
+      const lines = this.$refs as Record<string, Vue[]>
+      const components = this.componentData as ComponentData[]
+      const curComponentStyle = getComponentRotatedStyle((this.curComponent as ComponentData).style)
       const curComponentHalfwidth = curComponentStyle.width / 2
       const curComponentHalfHeight = curComponentStyle.height / 2
 
@@ -64,18 +91,18 @@ export default {
         const componentHalfwidth = componentStyle.width / 2
         const componentHalfHeight = componentStyle.height / 2
 
-        const conditions = {
+        const conditions: LineConditions = {
           top: [
             {
               isNearly: this.isNearly(curComponentStyle.top, top),
-              lineNode: lines.xt[0], // xt
+              lineNode: lines.xt[0].$el as HTMLElement,
               line: 'xt',
               dragShift: top,
               lineShift: top,
             },
             {
               isNearly: this.isNearly(curComponentStyle.bottom, top),
-              lineNode: lines.xt[0], // xt
+              lineNode: lines.xt[0].$el as HTMLElement,
               line: 'xt',
               dragShift: top - curComponentStyle.height,
               lineShift: top,
@@ -83,21 +110,21 @@ export default {
             {
               // 组件与拖拽节点的中间是否对齐
               isNearly: this.isNearly(curComponentStyle.top + curComponentHalfHeight, top + componentHalfHeight),
-              lineNode: lines.xc[0], // xc
+              lineNode: lines.xc[0].$el as HTMLElement,
               line: 'xc',
               dragShift: top + componentHalfHeight - curComponentHalfHeight,
               lineShift: top + componentHalfHeight,
             },
             {
               isNearly: this.isNearly(curComponentStyle.top, bottom),
-              lineNode: lines.xb[0], // xb
+              lineNode: lines.xb[0].$el as HTMLElement,
               line: 'xb',
               dragShift: bottom,
               lineShift: bottom,
             },
             {
               isNearly: this.isNearly(curComponentStyle.bottom, bottom),
-              lineNode: lines.xb[0], // xb
+              lineNode: lines.xb[0].$el as HTMLElement,
               line: 'xb',
               dragShift: bottom - curComponentStyle.height,
               lineShift: bottom,
@@ -106,14 +133,14 @@ export default {
           left: [
             {
               isNearly: this.isNearly(curComponentStyle.left, left),
-              lineNode: lines.yl[0], // yl
+              lineNode: lines.yl[0].$el as HTMLElement,
               line: 'yl',
               dragShift: left,
               lineShift: left,
             },
             {
               isNearly: this.isNearly(curComponentStyle.right, left),
-              lineNode: lines.yl[0], // yl
+              lineNode: lines.yl[0].$el as HTMLElement,
               line: 'yl',
               dragShift: left - curComponentStyle.width,
               lineShift: left,
@@ -121,21 +148,21 @@ export default {
             {
               // 组件与拖拽节点的中间是否对齐
               isNearly: this.isNearly(curComponentStyle.left + curComponentHalfwidth, left + componentHalfwidth),
-              lineNode: lines.yc[0], // yc
+              lineNode: lines.yc[0].$el as HTMLElement,
               line: 'yc',
               dragShift: left + componentHalfwidth - curComponentHalfwidth,
               lineShift: left + componentHalfwidth,
             },
             {
               isNearly: this.isNearly(curComponentStyle.left, right),
-              lineNode: lines.yr[0], // yr
+              lineNode: lines.yr[0].$el as HTMLElement,
               line: 'yr',
               dragShift: right,
               lineShift: right,
             },
             {
               isNearly: this.isNearly(curComponentStyle.right, right),
-              lineNode: lines.yr[0], // yr
+              lineNode: lines.yr[0].$el as HTMLElement,
               line: 'yr',
               dragShift: right - curComponentStyle.width,
               lineShift: right,
@@ -143,11 +170,11 @@ export default {
           ],
         }
 
-        const needToShow = []
-        const { rotate } = this.curComponent.style
+        const needToShow: string[] = []
+        const { rotate } = (this.curComponent as ComponentData).style
         Object.keys(conditions).forEach((key) => {
           // 遍历符合的条件并处理
-          conditions[key].forEach((condition) => {
+          conditions[key as keyof LineConditions].forEach((condition) => {
             if (!condition.isNearly) return
             // 修改当前组件位移
             this.$store.commit('setShapeSingleStyle', {
@@ -156,7 +183,7 @@ export default {
                 rotate != 0 ? this.translatecurComponentShift(key, condition, curComponentStyle) : condition.dragShift,
             })
 
-            condition.lineNode.style[key] = `${condition.lineShift}px`
+            condition.lineNode.style[key as keyof CSSStyleDeclaration] = `${condition.lineShift}px`
             needToShow.push(condition.line)
           })
         })
@@ -169,16 +196,16 @@ export default {
       })
     },
 
-    translatecurComponentShift(key, condition, curComponentStyle) {
-      const { width, height } = this.curComponent.style
+    translatecurComponentShift(key: string, condition: LineCondition, curComponentStyle: RotatedStyle): number {
+      const { width, height } = (this.curComponent as ComponentData).style as ComponentStyle
       if (key == 'top') {
-        return Math.round(condition.dragShift - (height - curComponentStyle.height) / 2)
+        return Math.round(condition.dragShift - ((height || 0) - curComponentStyle.height) / 2)
       }
 
-      return Math.round(condition.dragShift - (width - curComponentStyle.width) / 2)
+      return Math.round(condition.dragShift - ((width || 0) - curComponentStyle.width) / 2)
     },
 
-    chooseTheTureLine(needToShow, isDownward, isRightward) {
+    chooseTheTureLine(needToShow: string[], isDownward: boolean, isRightward: boolean): void {
       // 如果鼠标向右移动 则按从右到左的顺序显示竖线 否则按相反顺序显示
       // 如果鼠标向下移动 则按从下到上的顺序显示横线 否则按相反顺序显示
       if (isRightward) {
@@ -220,11 +247,11 @@ export default {
       }
     },
 
-    isNearly(dragValue, targetValue) {
+    isNearly(dragValue: number, targetValue: number): boolean {
       return Math.abs(dragValue - targetValue) <= this.diff
     },
   },
-}
+})
 </script>
 
 <style lang="scss" scoped>

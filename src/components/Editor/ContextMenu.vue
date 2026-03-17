@@ -20,16 +20,20 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import Vue from 'vue'
 import { mapState } from 'vuex'
+import type { ComponentData } from '@/types'
 
-export default {
+export default Vue.extend({
   data() {
     return {
-      copyData: null,
+      copyData: null as ComponentData | null,
     }
   },
-  computed: mapState(['menuTop', 'menuLeft', 'menuShow', 'curComponent']),
+  computed: {
+    ...mapState(['menuTop', 'menuLeft', 'menuShow', 'curComponent']),
+  },
   methods: {
     lock() {
       this.$store.commit('lock')
@@ -82,7 +86,7 @@ export default {
       this.$store.commit('recordSnapshot')
     },
   },
-}
+})
 </script>
 
 <style lang="scss" scoped>

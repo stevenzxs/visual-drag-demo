@@ -10,12 +10,19 @@
   ></div>
 </template>
 
-<script>
-export default {
+<script lang="ts">
+import Vue, { PropType } from 'vue'
+
+interface Point {
+  x: number
+  y: number
+}
+
+export default Vue.extend({
   props: {
     start: {
-      type: Object,
-      default: () => {},
+      type: Object as PropType<Point>,
+      default: (): Point => ({ x: 0, y: 0 }),
     },
     width: {
       type: Number,
@@ -26,7 +33,7 @@ export default {
       default: 0,
     },
   },
-}
+})
 </script>
 
 <style lang="scss" scoped>

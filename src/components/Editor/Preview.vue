@@ -17,15 +17,17 @@
   </div>
 </template>
 
-<script>
-import { getStyle, getCanvasStyle } from '@/utils/style'
+<script lang="ts">
+import Vue from 'vue'
 import { mapState } from 'vuex'
-import ComponentWrapper from './ComponentWrapper'
+import { getCanvasStyle } from '@/utils/style'
 import { changeStyleWithScale } from '@/utils/translate'
-import { toPng } from 'html-to-image'
+import ComponentWrapper from './ComponentWrapper.vue'
 import { deepCopy } from '@/utils/utils'
+import { toPng } from 'html-to-image'
+import type { ComponentData, CanvasStyleData } from '@/types'
 
-export default {
+export default Vue.extend({
   components: { ComponentWrapper },
   props: {
     isScreenshot: {
@@ -36,24 +38,26 @@ export default {
   emits: ['close'],
   data() {
     return {
-      copyData: [],
+      copyData: [] as ComponentData[],
     }
   },
-  computed: mapState(['componentData', 'canvasStyleData']),
+  computed: {
+    ...mapState(['componentData', 'canvasStyleData']),
+  },
   created() {
-    this.copyData = deepCopy(this.componentData)
+    this.copyData = deepCopy(this.componentData as ComponentData[])
   },
   methods: {
-    getStyle,
     getCanvasStyle,
     changeStyleWithScale,
 
-    close() {
+    close(): void {
       this.$emit('close')
     },
 
-    htmlToImage() {
-      toPng(this.$refs.container.querySelector('.canvas'))
+    htmlToImage(): void {
+      const canvas = (this.$refs.container as HTMLElement).querySelector('.canvas') as HTMLElement
+      toPng(canvas)
         .then((dataUrl) => {
           const a = document.createElement('a')
           a.setAttribute('download', 'screenshot')
@@ -66,7 +70,7 @@ export default {
         .finally(this.close)
     },
   },
-}
+})
 </script>
 
 <style lang="scss" scoped>

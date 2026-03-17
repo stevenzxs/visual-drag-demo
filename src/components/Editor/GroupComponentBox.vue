@@ -10,8 +10,10 @@
   ></div>
 </template>
 
-<script>
-export default {
+<script lang="ts">
+import Vue from 'vue'
+
+export default Vue.extend({
   props: {
     width: {
       type: Number,
@@ -30,7 +32,7 @@ export default {
       default: 0,
     },
   },
-}
+})
 </script>
 
 <style lang="scss" scoped>

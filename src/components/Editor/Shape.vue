@@ -13,15 +13,29 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import Vue, { PropType } from 'vue'
+import { mapState } from 'vuex'
 import eventBus from '@/utils/eventBus'
 import runAnimation from '@/utils/runAnimation'
-import { mapState } from 'vuex'
 import calculateComponentPositonAndSize from '@/utils/calculateComponentPositonAndSize'
 import { mod360 } from '@/utils/translate'
 import { isPreventDrop } from '@/utils/utils'
+import type { ComponentData, ComponentStyle } from '@/types'
+import type { Style } from '@/utils/translate'
+import type { PointInfo } from '@/utils/calculateComponentPositonAndSize'
 
-export default {
+interface CursorItem {
+  start: number
+  end: number
+  cursor: string
+}
+
+interface CursorsMap {
+  [key: string]: string
+}
+
+export default Vue.extend({
   props: {
     active: {
       type: Boolean,
@@ -29,24 +43,24 @@ export default {
     },
     element: {
       required: true,
-      type: Object,
-      default: () => {},
+      type: Object as PropType<ComponentData>,
+      default: () => ({}),
     },
     defaultStyle: {
       required: true,
-      type: Object,
-      default: () => {},
+      type: Object as PropType<ComponentStyle>,
+      default: () => ({}),
     },
     index: {
       required: true,
-      type: [Number, String],
+      type: [Number, String] as PropType<number | string>,
       default: 0,
     },
   },
   data() {
     return {
-      pointList: ['lt', 't', 'rt', 'r', 'rb', 'b', 'lb', 'l'], // 八个方向
-      pointList2: ['r', 'l'], // 左右两个方向
+      pointList: ['lt', 't', 'rt', 'r', 'rb', 'b', 'lb', 'l'] as string[], // 八个方向
+      pointList2: ['r', 'l'] as string[], // 左右两个方向
       initialAngle: {
         // 每个点对应的初始角度
         lt: 0,
@@ -57,7 +71,7 @@ export default {
         b: 225,
         lb: 270,
         l: 315,
-      },
+      } as Record<string, number>,
       angleToCursor: [
         // 每个范围的角度对应的光标
         { start: 338, end: 23, cursor: 'nw' },
@@ -68,14 +82,14 @@ export default {
         { start: 203, end: 248, cursor: 's' },
         { start: 248, end: 293, cursor: 'sw' },
         { start: 293, end: 338, cursor: 'w' },
-      ],
-      cursors: {},
+      ] as CursorItem[],
+      cursors: {} as CursorsMap,
     }
   },
   computed: {
     ...mapState(['curComponent', 'editor', 'showRight']),
-    scale() {
-      return this.$store.state.canvasStyleData.scale / 100
+    scale(): number {
+      return (this.$store.state.canvasStyleData.scale as number) / 100
     },
   },
   mounted() {
@@ -84,25 +98,25 @@ export default {
       this.cursors = this.getCursor() // 根据旋转角度获取光标位置
     }
     eventBus.on('runAnimation', () => {
-      if (this.element == this.curComponent) {
-        runAnimation(this.$el, this.curComponent.animations)
+      if (this.element == (this.curComponent as ComponentData)) {
+        runAnimation(this.$el as HTMLElement, (this.curComponent as ComponentData).animations)
       }
     })
     eventBus.on('stopAnimation', () => {
-      this.$el.classList.remove('animated', 'infinite')
+      ;(this.$el as HTMLElement).classList.remove('animated', 'infinite')
     })
   },
   methods: {
-    getPointList() {
+    getPointList(): string[] {
       return this.element.component === 'line-shape' ? this.pointList2 : this.pointList
     },
 
-    isActive() {
+    isActive(): boolean {
       return this.active && !this.element.isLock
     },
 
     // 处理旋转
-    handleRotate(e) {
+    handleRotate(e: MouseEvent): void {
       this.$store.commit('setClickComponentStatus', true)
       e.preventDefault()
       e.stopPropagation()
@@ -110,10 +124,10 @@ export default {
       const pos = { ...this.defaultStyle }
       const startY = e.clientY
       const startX = e.clientX
-      const startRotate = pos.rotate
+      const startRotate = pos.rotate || 0
 
       // 获取元素中心点位置
-      const rect = this.$el.getBoundingClientRect()
+      const rect = (this.$el as HTMLElement).getBoundingClientRect()
       const centerX = rect.left + rect.width / 2
       const centerY = rect.top + rect.height / 2
 
@@ -122,7 +136,7 @@ export default {
 
       // 如果元素没有移动，则不保存快照
       let hasMove = false
-      const move = (moveEvent) => {
+      const move = (moveEvent: MouseEvent) => {
         hasMove = true
         const curX = moveEvent.clientX
         const curY = moveEvent.clientY
@@ -145,8 +159,8 @@ export default {
       document.addEventListener('mouseup', up)
     },
 
-    getPointStyle(point) {
-      const { width, height } = this.defaultStyle
+    getPointStyle(point: string): Record<string, string> {
+      const { width, height } = this.defaultStyle as ComponentStyle
       const hasT = /t/.test(point)
       const hasB = /b/.test(point)
       const hasL = /l/.test(point)
@@ -156,19 +170,19 @@ export default {
 
       // 四个角的点
       if (point.length === 2) {
-        newLeft = hasL ? 0 : width
-        newTop = hasT ? 0 : height
+        newLeft = hasL ? 0 : width || 0
+        newTop = hasT ? 0 : height || 0
       } else {
         // 上下两点的点，宽度居中
         if (hasT || hasB) {
-          newLeft = width / 2
-          newTop = hasT ? 0 : height
+          newLeft = (width || 0) / 2
+          newTop = hasT ? 0 : height || 0
         }
 
         // 左右两边的点，高度居中
         if (hasL || hasR) {
-          newLeft = hasL ? 0 : width
-          newTop = Math.floor(height / 2)
+          newLeft = hasL ? 0 : width || 0
+          newTop = Math.floor((height || 0) / 2)
         }
       }
 
@@ -183,10 +197,10 @@ export default {
       return style
     },
 
-    getCursor() {
+    getCursor(): CursorsMap {
       const { angleToCursor, initialAngle, pointList, curComponent } = this
-      const rotate = mod360(curComponent.style.rotate) // 取余 360
-      const result = {}
+      const rotate = mod360(((curComponent as ComponentData).style as ComponentStyle).rotate || 0) // 取余 360
+      const result: CursorsMap = {}
       let lastMatchIndex = -1 // 从上一个命中的角度的索引开始匹配下一个，降低时间复杂度
 
       pointList.forEach((point) => {
@@ -213,7 +227,7 @@ export default {
       return result
     },
 
-    handleMouseDownOnShape(e) {
+    handleMouseDownOnShape(e: MouseEvent): void {
       // 将当前点击组件的事件传播出去，目前的消费是 VText 组件 https://github.com/woai3c/visual-drag-demo/issues/90
       this.$nextTick(() => eventBus.emit('componentClick'))
 
@@ -229,7 +243,7 @@ export default {
 
       this.cursors = this.getCursor() // 根据旋转角度获取光标位置
 
-      const pos = { ...this.defaultStyle }
+      const pos = { ...this.defaultStyle } as ComponentStyle
       const startY = e.clientY
       const startX = e.clientX
       // 如果直接修改属性，值的类型会变为字符串，所以要转为数值型
@@ -238,7 +252,7 @@ export default {
 
       // 如果元素没有移动，则不保存快照
       let hasMove = false
-      const move = (moveEvent) => {
+      const move = (moveEvent: MouseEvent) => {
         hasMove = true
         const curX = moveEvent.clientX
         const curY = moveEvent.clientY
@@ -271,7 +285,7 @@ export default {
       document.addEventListener('mouseup', up)
     },
 
-    selectCurComponent(e) {
+    selectCurComponent(e: MouseEvent): void {
       // 阻止向父组件冒泡
       e.stopPropagation()
       e.preventDefault()
@@ -282,33 +296,33 @@ export default {
       }
     },
 
-    handleMouseDownOnPoint(point, e) {
+    handleMouseDownOnPoint(point: string, e: MouseEvent): void {
       this.$store.commit('setInEditorStatus', true)
       this.$store.commit('setClickComponentStatus', true)
       e.stopPropagation()
       e.preventDefault()
 
-      const style = { ...this.defaultStyle }
+      const style = { ...this.defaultStyle } as ComponentStyle
 
       // 组件宽高比
-      const proportion = style.width / style.height
+      const proportion = (style.width || 0) / (style.height || 1)
 
       // 组件中心点
       const center = {
-        x: style.left + style.width / 2,
-        y: style.top + style.height / 2,
+        x: (style.left || 0) + (style.width || 0) / 2,
+        y: (style.top || 0) + (style.height || 0) / 2,
       }
 
       // 获取画布位移信息
-      const editorRectInfo = this.editor.getBoundingClientRect()
+      const editorRectInfo = (this.editor as HTMLElement).getBoundingClientRect()
 
       // 获取 point 与实际拖动基准点的差值 @justJokee
       // fix https://github.com/woai3c/visual-drag-demo/issues/26#issue-937686285
-      const pointRect = e.target.getBoundingClientRect()
+      const pointRect = (e.target as HTMLElement).getBoundingClientRect()
       // 当前点击圆点相对于画布的中心坐标
       const curPoint = {
-        x: Math.round(pointRect.left - editorRectInfo.left + e.target.offsetWidth / 2),
-        y: Math.round(pointRect.top - editorRectInfo.top + e.target.offsetHeight / 2),
+        x: Math.round(pointRect.left - editorRectInfo.left + (e.target as HTMLElement).offsetWidth / 2),
+        y: Math.round(pointRect.top - editorRectInfo.top + (e.target as HTMLElement).offsetHeight / 2),
       }
 
       // 获取对称点的坐标
@@ -322,8 +336,8 @@ export default {
       let isFirst = true
 
       const needLockProportion = this.isNeedLockProportion()
-      const move = (moveEvent) => {
-        // 第一次点击时也会触发 move，所以会有“刚点击组件但未移动，组件的大小却改变了”的情况发生
+      const move = (moveEvent: MouseEvent) => {
+        // 第一次点击时也会触发 move，所以会有"刚点击组件但未移动，组件的大小却改变了"的情况发生
         // 因此第一次点击时不触发 move 事件
         if (isFirst) {
           isFirst = false
@@ -336,11 +350,11 @@ export default {
           y: moveEvent.clientY - Math.round(editorRectInfo.top),
         }
 
-        calculateComponentPositonAndSize(point, style, curPositon, proportion, needLockProportion, {
+        calculateComponentPositonAndSize(point, style as Style, curPositon, proportion, needLockProportion, {
           center,
           curPoint,
           symmetricPoint,
-        })
+        } as PointInfo)
 
         this.$store.commit('setShapeStyle', style)
       }
@@ -355,11 +369,11 @@ export default {
       document.addEventListener('mouseup', up)
     },
 
-    isNeedLockProportion() {
+    isNeedLockProportion(): boolean {
       if (this.element.component != 'Group') return false
       const ratates = [0, 90, 180, 360]
-      for (const component of this.element.propValue) {
-        if (!ratates.includes(mod360(parseInt(component.style.rotate)))) {
+      for (const component of this.element.propValue as ComponentData[]) {
+        if (!ratates.includes(mod360(parseInt(component.style.rotate || '0')))) {
           return true
         }
       }
@@ -367,7 +381,7 @@ export default {
       return false
     },
   },
-}
+})
 </script>
 
 <style lang="scss" scoped>

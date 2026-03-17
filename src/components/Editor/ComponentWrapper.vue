@@ -26,42 +26,46 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import Vue, { PropType } from 'vue'
 import { getStyle, getSVGStyle } from '@/utils/style'
 import runAnimation from '@/utils/runAnimation'
 import { mixins } from '@/utils/events'
 import eventBus from '@/utils/eventBus'
+import type { ComponentData } from '@/types'
 
-export default {
+export default Vue.extend({
   mixins: [mixins],
   props: {
     config: {
-      type: Object,
+      type: Object as PropType<ComponentData>,
       required: true,
-      default: () => {},
+      default: () => ({}),
     },
   },
   mounted() {
-    runAnimation(this.$refs.component.$el, this.config.animations)
+    runAnimation((this.$refs.component as Vue).$el, this.config.animations)
   },
   methods: {
     getStyle,
     getSVGStyle,
 
-    onClick() {
+    onClick(): void {
       const events = this.config.events
-      Object.keys(events).forEach((event) => {
-        this[event](events[event])
-      })
+      if (events) {
+        Object.keys(events).forEach((event) => {
+          ;(this as any)[event](events[event])
+        })
+      }
 
       eventBus.emit('v-click', this.config.id)
     },
 
-    onMouseEnter() {
+    onMouseEnter(): void {
       eventBus.emit('v-hover', this.config.id)
     },
   },
-}
+})
 </script>
 
 <style lang="scss" scoped>

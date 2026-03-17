@@ -70,20 +70,34 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import Vue from 'vue'
 import { mapState } from 'vuex'
-import Shape from './Shape'
+import Shape from './Shape.vue'
 import { getStyle, getComponentRotatedStyle, getShapeStyle, getSVGStyle, getCanvasStyle } from '@/utils/style'
 import { $, isPreventDrop } from '@/utils/utils'
-import ContextMenu from './ContextMenu'
-import MarkLine from './MarkLine'
-import AreaComponent from './Area'
-import GroupComponentBox from './GroupComponentBox'
+import ContextMenu from './ContextMenu.vue'
+import MarkLine from './MarkLine.vue'
+import AreaComponent from './Area.vue'
+import GroupComponentBox from './GroupComponentBox.vue'
 import eventBus from '@/utils/eventBus'
-import Grid from './Grid'
+import Grid from './Grid.vue'
 import { changeStyleWithScale } from '@/utils/translate'
+import type { ComponentData, ComponentStyle } from '@/types'
+import type { Point } from '@/utils/translate'
+import type { AreaData } from '@/store/area'
 
-export default {
+interface AreaDataState {
+  style: {
+    left: number
+    top: number
+    width: number
+    height: number
+  }
+  components: ComponentData[]
+}
+
+export default Vue.extend({
   components: { Shape, ContextMenu, MarkLine, AreaComponent, Grid, GroupComponentBox },
   props: {
     isEdit: {
@@ -99,14 +113,16 @@ export default {
         // 选中区域的起点
         x: 0,
         y: 0,
-      },
+      } as Point,
       width: 0,
       height: 0,
       isShowArea: false,
       svgFilterAttrs: ['width', 'height', 'top', 'left', 'rotate'],
     }
   },
-  computed: mapState(['componentData', 'curComponent', 'canvasStyleData', 'editor', 'isDarkMode', 'areaData']),
+  computed: {
+    ...mapState(['componentData', 'curComponent', 'canvasStyleData', 'editor', 'isDarkMode', 'areaData']),
+  },
   mounted() {
     // 获取编辑器元素
     this.$store.commit('getEditor')
@@ -120,16 +136,16 @@ export default {
     getCanvasStyle,
     changeStyleWithScale,
 
-    handleMouseDown(e) {
+    handleMouseDown(e: MouseEvent): void {
       // 如果没有选中组件 在画布上点击时需要调用 e.preventDefault() 防止触发 drop 事件
-      if (!this.curComponent || isPreventDrop(this.curComponent.component)) {
+      if (!this.curComponent || isPreventDrop((this.curComponent as ComponentData).component)) {
         e.preventDefault()
       }
 
       this.hideArea()
 
       // 获取编辑器的位移信息，每次点击时都需要获取一次。主要是为了方便开发时调试用。
-      const rectInfo = this.editor.getBoundingClientRect()
+      const rectInfo = (this.editor as HTMLElement).getBoundingClientRect()
       this.editorX = rectInfo.x
       this.editorY = rectInfo.y
 
@@ -140,7 +156,7 @@ export default {
       // 展示选中区域
       this.isShowArea = true
 
-      const move = (moveEvent) => {
+      const move = (moveEvent: MouseEvent) => {
         this.width = Math.abs(moveEvent.clientX - startX)
         this.height = Math.abs(moveEvent.clientY - startY)
         if (moveEvent.clientX < startX) {
@@ -152,11 +168,11 @@ export default {
         }
       }
 
-      const up = (e) => {
+      const up = (upEvent: MouseEvent) => {
         document.removeEventListener('mousemove', move)
         document.removeEventListener('mouseup', up)
 
-        if (e.clientX == startX && e.clientY == startY) {
+        if (upEvent.clientX == startX && upEvent.clientY == startY) {
           this.hideArea()
           return
         }
@@ -167,7 +183,7 @@ export default {
       document.addEventListener('mouseup', up)
     },
 
-    hideArea() {
+    hideArea(): void {
       this.isShowArea = false
       this.width = 0
       this.height = 0
@@ -183,7 +199,7 @@ export default {
       })
     },
 
-    createGroup() {
+    createGroup(): void {
       // 获取选中区域的组件数据
       const areaData = this.getSelectArea()
       if (areaData.length <= 1) {
@@ -198,9 +214,9 @@ export default {
       let right = -Infinity,
         bottom = -Infinity
       areaData.forEach((component) => {
-        let style = {}
+        let style: Record<string, number> = {}
         if (component.component == 'Group') {
-          component.propValue.forEach((item) => {
+          ;(component.propValue as ComponentData[]).forEach((item) => {
             const rectInfo = $(`#component${item.id}`).getBoundingClientRect()
             style.left = rectInfo.left - this.editorX
             style.top = rectInfo.top - this.editorY
@@ -240,12 +256,12 @@ export default {
       this.isShowArea = false // 关闭选框
     },
 
-    getSelectArea() {
-      const result = []
+    getSelectArea(): ComponentData[] {
+      const result: ComponentData[] = []
       // 区域起点坐标
       const { x, y } = this.start
       // 计算所有的组件数据，判断是否在选中区域内
-      this.componentData.forEach((component) => {
+      ;(this.componentData as ComponentData[]).forEach((component) => {
         if (component.isLock) return
 
         const { left, top, width, height } = getComponentRotatedStyle(component.style)
@@ -258,49 +274,52 @@ export default {
       return result
     },
 
-    handleContextMenu(e) {
+    handleContextMenu(e: MouseEvent): void {
       e.stopPropagation()
       e.preventDefault()
 
       // 获取旋转后的实际位置
       // const targetRect = e.target.getBoundingClientRect();
-      let editor = document.querySelector('.editor')
+      const editor = document.querySelector('.editor') as HTMLElement
 
-      let editorRect = editor.getBoundingClientRect()
+      const editorRect = editor.getBoundingClientRect()
 
       // 计算相对编辑器的精确位置（考虑旋转）
-      let left = e.clientX - editorRect.left
-      let top = e.clientY - editorRect.top
+      const left = e.clientX - editorRect.left
+      const top = e.clientY - editorRect.top
 
-      let adjustedLeft = left > editorRect.width ? editorRect.width : left
-      let adjustedTop = top > editorRect.height ? editorRect.height : top
+      const adjustedLeft = left > editorRect.width ? editorRect.width : left
+      const adjustedTop = top > editorRect.height ? editorRect.height : top
       this.$store.commit('showContextMenu', { top: adjustedTop, left: adjustedLeft })
     },
 
-    getComponentStyle(style) {
+    getComponentStyle(style: ComponentStyle): Record<string, string | number> {
       return getStyle(style, this.svgFilterAttrs)
     },
 
-    getSVGStyle(style) {
+    getSVGStyle(style: ComponentStyle): Record<string, string | number> {
       return getSVGStyle(style, this.svgFilterAttrs)
     },
 
-    handleInput(element, value) {
+    handleInput(element: ComponentData, value: string): void {
       // 根据文本组件高度调整 shape 高度
       this.$store.commit('setShapeStyle', { height: this.getTextareaHeight(element, value) })
     },
 
-    getTextareaHeight(element, text) {
+    getTextareaHeight(element: ComponentData, text: string): number {
       let { lineHeight, fontSize, height } = element.style
       if (lineHeight === '') {
         lineHeight = 1.5
       }
 
-      const newHeight = (text.split('<br>').length - 1) * lineHeight * (fontSize || this.canvasStyleData.fontSize)
-      return height > newHeight ? height : newHeight
+      const newHeight =
+        (text.split('<br>').length - 1)
+        * (lineHeight || 1.5)
+        * (fontSize || (this.canvasStyleData as { fontSize: number }).fontSize)
+      return (height || 0) > newHeight ? height || 0 : newHeight
     },
   },
-}
+})
 </script>
 
 <style lang="scss" scoped>
