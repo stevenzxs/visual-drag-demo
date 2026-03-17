@@ -45,14 +45,24 @@
           <n-icon><MoonOutline /></n-icon>
         </template>
       </n-switch>
-      <n-dropdown
-        :show="showComponentAlign"
-        :options="alignOptions"
-        class="align-dropdown"
-        trigger="click"
-        @select="handleComponentAlign"
-      >
-        <n-button type="primary" :disabled="!showComponentAlign">
+      <div class="align-dropdown-wrapper">
+        <n-dropdown
+          v-if="showComponentAlign"
+          :options="alignOptions"
+          class="align-dropdown"
+          trigger="click"
+          @select="handleComponentAlign"
+        >
+          <n-button type="primary">
+            对齐方式
+            <template #icon>
+              <n-icon>
+                <ChevronDownOutline />
+              </n-icon>
+            </template>
+          </n-button>
+        </n-dropdown>
+        <n-button v-else type="primary" disabled class="align-placeholder">
           对齐方式
           <template #icon>
             <n-icon>
@@ -60,7 +70,7 @@
             </n-icon>
           </template>
         </n-button>
-      </n-dropdown>
+      </div>
     </div>
 
     <!-- 预览 -->
@@ -407,8 +417,15 @@ export default {
   min-height: 64px;
   box-sizing: border-box;
 
-  .align-dropdown {
+  .align-dropdown-wrapper {
+    display: inline-block;
     margin-left: 10px;
+    vertical-align: middle;
+
+    .align-dropdown,
+    .align-placeholder {
+      margin-left: 0;
+    }
   }
 
   .canvas-config {
