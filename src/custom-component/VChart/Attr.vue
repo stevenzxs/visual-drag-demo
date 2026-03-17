@@ -90,11 +90,11 @@ export default defineComponent({
     }
   },
   computed: {
-    curComponent(): ComponentData {
+    curComponent(): ComponentData | null {
       return this.$store.state.curComponent
     },
     option(): Record<string, any> {
-      return this.$store.state.curComponent.propValue.option
+      return this.$store.state.curComponent?.propValue?.option || {}
     },
   },
   methods: {
@@ -115,8 +115,9 @@ export default defineComponent({
           enableSnippets: true,
         })
         // 初始化图表数据在editor中
-        const data = JSON.stringify(this.curComponent.propValue.option.series.data)
-        const xAxis = JSON.stringify(this.curComponent.propValue.option.xAxis.data)
+        if (!this.curComponent?.propValue?.option) return
+        const data = JSON.stringify(this.curComponent.propValue.option.series?.data || [])
+        const xAxis = JSON.stringify(this.curComponent.propValue.option.xAxis?.data || [])
         this.editor.setValue(`${data}\n${xAxis}`)
       })
     },
@@ -128,6 +129,7 @@ export default defineComponent({
 
     // 更新数据editor中的数据修改
     updatedata() {
+      if (!this.curComponent?.propValue?.option) return
       const str = this.editor!.getValue()
       const Arrdata = this.findstring(str, '[', ']')
       const ArrXAxis = this.findstring(str.substr(str.indexOf(']') + 1), '[', ']')
@@ -139,7 +141,9 @@ export default defineComponent({
 
     // 更换表格类型
     selectChart(chart: string) {
-      this.curComponent.propValue.option.series.type = chart
+      if (this.curComponent?.propValue?.option?.series) {
+        this.curComponent.propValue.option.series.type = chart
+      }
     },
   },
 })
