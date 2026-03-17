@@ -26,10 +26,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - 修复右侧属性面板表单内容对齐方式，统一改为左对齐
 
 - **TypeScript 迁移修复**
+
   - 修复 webpack entry 配置指向 main.ts
   - 修复所有 TypeScript 类型错误
   - 修复 Vue 3 Options API 类型问题
   - 修复 Store 模块类型定义
+
+- **空值访问错误修复**
+
+  - 修复 `MarkLine.vue` 中 `lines` ref 访问导致的空值错误
+  - 修复 `Shape.vue` 中 `curComponent.style` 空值访问错误
+  - 修复 `Editor/index.vue` 中 `component.style` 空值访问错误
+  - 修复 `store/index.ts` 中 `setShapeStyle` 和 `setShapeSingleStyle` 空值检查
+  - 修复 `store/compose.ts` 中组合/拆分功能的空值检查
+  - 修复 `store/align.ts` 中对齐功能的空值检查
+  - 修复 `utils/style.ts` 中 `getComponentRotatedStyle` 等函数的参数检查
+  - 修复 `utils/decomposeComponent.ts` 中的空值检查
+  - 修复 `Linkage.vue` 和 `OnEvent.vue` 中的空值访问
+  - 修复 `CommonAttr.vue` 和 `VChart/Attr.vue` 中的空值访问
+
+- **布局抖动修复**
+  - 修复选中/取消选中组件时的页面抖动问题
+  - 使用 `box-shadow` 替代 `outline` 避免布局变化
+  - 使用 `visibility: hidden` 替代 `v-show` 保持元素占位
+  - 修复 Toolbar 对齐按钮显示/隐藏导致的抖动
+  - 添加 `min-height` 固定 Toolbar 高度
+  - 清理 Home.vue 中重复的样式定义
 
 ## [2.0.0] - 2026-03-16
 
