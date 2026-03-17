@@ -31,9 +31,18 @@
   </n-modal>
 </template>
 
-<script>
+<script lang="ts">
 import { mapState } from 'vuex'
 import eventBus from '@/utils/eventBus'
+import type { ComponentData, ComponentAnimation } from '@/types/component'
+import type { EditorState } from '@/types/store'
+
+interface ConfigData {
+  label?: string
+  animationTime?: number
+  isLoop?: boolean
+  value?: string
+}
 
 export default {
   name: 'AnimationSettingModal',
@@ -44,20 +53,29 @@ export default {
     },
   },
   emits: ['close'],
-  data() {
+  data(): {
+    centerDialogVisible: boolean
+    config: ConfigData
+  } {
     return {
       centerDialogVisible: true,
       config: {},
     }
   },
   computed: {
-    ...mapState(['curComponent']),
-    isDisabled() {
-      return this.curComponent.animations.length > 1
+    ...mapState({
+      curComponent: (state: EditorState): ComponentData | null => state.curComponent,
+    }),
+    isDisabled(): boolean {
+      return (this.curComponent?.animations?.length || 0) > 1
     },
   },
-  created() {
-    const { label, animationTime, isLoop = false, value } = this.curComponent.animations[this.curIndex] || {}
+  created(): void {
+    const animation = this.curComponent?.animations?.[this.curIndex] as ComponentAnimation & {
+      animationTime?: number
+      isLoop?: boolean
+    }
+    const { label, animationTime, isLoop = false, value } = animation || {}
     this.config = {
       animationTime,
       label,
@@ -66,10 +84,10 @@ export default {
     }
   },
   methods: {
-    handleCloseModal() {
+    handleCloseModal(): void {
       this.$emit('close')
     },
-    handleSaveSetting() {
+    handleSaveSetting(): void {
       const { isLoop } = this.config
       this.$store.commit('alterAnimation', {
         index: this.curIndex,

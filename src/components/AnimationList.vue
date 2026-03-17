@@ -49,7 +49,8 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import type { ComponentPublicInstance } from 'vue'
 import { SettingsOutline } from '@vicons/ionicons5'
 import Modal from '@/components/Modal'
 import eventBus from '@/utils/eventBus'
@@ -57,6 +58,18 @@ import animationClassData from '@/utils/animationClassData'
 import { mapState } from 'vuex'
 import runAnimation from '@/utils/runAnimation'
 import AnimationSettingModal from './AnimationSettingModal.vue'
+import type { ComponentData, ComponentAnimation } from '@/types/component'
+import type { EditorState } from '@/types/store'
+
+interface AnimationItem {
+  label: string
+  value: string
+  children?: ComponentAnimation[]
+}
+
+interface AnimationWithPending extends ComponentAnimation {
+  pending?: boolean
+}
 
 export default {
   components: {
@@ -64,7 +77,16 @@ export default {
     AnimationSettingModal,
     SettingsOutline,
   },
-  data() {
+  data(): {
+    isShowAnimation: boolean
+    hoverPreviewAnimate: string
+    animationActiveName: string
+    animationClassData: AnimationItem[]
+    showAnimatePanel: boolean
+    timer: ReturnType<typeof setTimeout> | null
+    isShowAnimationSetting: boolean
+    curIndex: number
+  } {
     return {
       isShowAnimation: false,
       hoverPreviewAnimate: '',
@@ -76,34 +98,41 @@ export default {
       curIndex: 0,
     }
   },
-  computed: mapState(['curComponent']),
+  computed: {
+    ...mapState({
+      curComponent: (state: EditorState): ComponentData | null => state.curComponent,
+    }),
+  },
   methods: {
-    addAnimation(animate) {
+    addAnimation(animate: ComponentAnimation): void {
       this.$store.commit('addAnimation', animate)
       this.isShowAnimation = false
     },
 
-    previewAnimate() {
+    previewAnimate(): void {
       eventBus.emit('runAnimation')
     },
 
-    removeAnimation(index) {
+    removeAnimation(index: number): void {
       this.$store.commit('removeAnimation', index)
-      if (!this.curComponent.animations.length) {
+      if (!this.curComponent?.animations?.length) {
         eventBus.emit('stopAnimation')
       }
     },
 
-    handleAnimationSetting(index) {
+    handleAnimationSetting(index: number): void {
       this.isShowAnimationSetting = true
       this.curIndex = index
     },
 
-    async runAnimation(animate) {
+    async runAnimation(animate: AnimationWithPending): Promise<void> {
       if (animate.pending) return
 
       animate.pending = true
-      await runAnimation(this.$refs[animate.value][0], [animate])
+      const refs = this.$refs[animate.value] as ComponentPublicInstance[]
+      if (refs && refs.length > 0) {
+        await runAnimation(refs[0].$el, [animate])
+      }
 
       setTimeout(() => {
         animate.pending = false

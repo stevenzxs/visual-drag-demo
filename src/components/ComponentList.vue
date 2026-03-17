@@ -14,18 +14,22 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import type { ComponentData } from '@/types/component'
 import componentList from '@/custom-component/component-list'
 
 export default {
-  data() {
+  data(): {
+    componentList: ComponentData[]
+  } {
     return {
       componentList,
     }
   },
   methods: {
-    handleDragStart(e) {
-      e.dataTransfer.setData('index', e.target.dataset.index)
+    handleDragStart(e: DragEvent): void {
+      const target = e.target as HTMLElement
+      e.dataTransfer?.setData('index', target.dataset.index || '')
     },
   },
 }
