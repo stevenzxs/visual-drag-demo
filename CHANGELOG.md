@@ -7,11 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **TypeScript 迁移完成**
+  - 将项目从 JavaScript 完全迁移到 TypeScript
+  - 所有 47 个 Vue 组件添加 TypeScript 支持
+  - 所有 33 个工具函数添加类型定义
+  - 所有 10 个 Store 模块类型化
+  - 创建核心类型定义（ComponentData, EditorState 等）
+  - 添加 TypeScript 配置文件（tsconfig.json, tsconfig.node.json）
+  - 更新 ESLint 配置支持 TypeScript
+
 ### Fixed
 
 - **UI 修复**
+
   - 修复右侧属性面板无法滚动的问题（添加 `overflow-y: auto`）
   - 修复右侧属性面板表单内容对齐方式，统一改为左对齐
+
+- **TypeScript 迁移修复**
+  - 修复 webpack entry 配置指向 main.ts
+  - 修复所有 TypeScript 类型错误
+  - 修复 Vue 3 Options API 类型问题
+  - 修复 Store 模块类型定义
 
 ## [2.0.0] - 2026-03-16
 
