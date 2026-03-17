@@ -1,12 +1,23 @@
 // 编辑器自定义事件
-const events = {
-  redirect(url) {
+export interface EventHandler {
+  (param: string): void
+}
+
+export interface EventItem {
+  key: string
+  label: string
+  event: EventHandler
+  param: string
+}
+
+const events: Record<string, EventHandler> = {
+  redirect(url: string) {
     if (url) {
       window.location.href = url
     }
   },
 
-  alert(msg) {
+  alert(msg: string) {
     if (msg) {
       // eslint-disable-next-line no-alert
       alert(msg)
@@ -18,7 +29,7 @@ const mixins = {
   methods: events,
 }
 
-const eventList = [
+const eventList: EventItem[] = [
   {
     key: 'redirect',
     label: '跳转事件',

@@ -1,5 +1,11 @@
-export default async function runAnimation($el, animations = []) {
-  const play = (animation) =>
+export interface Animation {
+  animationTime: number
+  value?: string
+  isLoop?: boolean
+}
+
+export default async function runAnimation($el: HTMLElement, animations: Animation[] = []): Promise<void> {
+  const play = (animation: Animation): Promise<void> =>
     new Promise((resolve) => {
       const { animationTime, value = '', isLoop } = animation
       $el.style.setProperty('--time', `${animationTime}s`)
@@ -21,6 +27,6 @@ export default async function runAnimation($el, animations = []) {
   }
 }
 
-function utilsHandle(isLoop) {
+function utilsHandle(isLoop?: boolean): string {
   return isLoop ? 'infinite' : 'no-infinite'
 }

@@ -1,12 +1,21 @@
 import { sin, cos, toPercent } from '@/utils/translate'
+import type { Point, Style } from '@/utils/translate'
 
-export function getShapeStyle(style) {
-  const result = {}
+export interface ShapeStyle {
+  width?: string
+  height?: string
+  top?: string
+  left?: string
+  transform?: string
+}
+
+export function getShapeStyle(style: Style): ShapeStyle {
+  const result: ShapeStyle = {}
   ;['width', 'height', 'top', 'left', 'rotate'].forEach((attr) => {
     if (attr != 'rotate') {
-      result[attr] = `${style[attr]}px`
+      result[attr as keyof ShapeStyle] = `${style[attr as keyof Style]}px`
     } else {
-      result.transform = `rotate(${style[attr]}deg)`
+      result.transform = `rotate(${style.rotate}deg)`
     }
   })
 
@@ -15,8 +24,23 @@ export function getShapeStyle(style) {
 
 const needUnit = ['fontSize', 'width', 'height', 'top', 'left', 'borderWidth', 'letterSpacing', 'borderRadius']
 
-export function getSVGStyle(style, filter = []) {
-  const result = {}
+export interface SVGStyle extends Record<string, string | number | undefined> {
+  opacity?: number
+  width?: string
+  height?: string
+  top?: string
+  left?: string
+  transform?: string
+  fontSize?: string
+  fontWeight?: number | string
+  lineHeight?: number | string
+  letterSpacing?: string
+  textAlign?: string
+  color?: string
+}
+
+export function getSVGStyle(style: Record<string, unknown>, filter: string[] = []): SVGStyle {
+  const result: SVGStyle = {}
 
   ;[
     'opacity',
@@ -35,7 +59,7 @@ export function getSVGStyle(style, filter = []) {
     if (!filter.includes(key)) {
       if (key != 'rotate') {
         if (style[key] !== '') {
-          result[key] = style[key]
+          result[key] = style[key] as string | number
 
           if (needUnit.includes(key)) {
             result[key] += 'px'
@@ -50,13 +74,13 @@ export function getSVGStyle(style, filter = []) {
   return result
 }
 
-export function getStyle(style, filter = []) {
-  const result = {}
+export function getStyle(style: Record<string, unknown>, filter: string[] = []): Record<string, string | number> {
+  const result: Record<string, string | number> = {}
   Object.keys(style).forEach((key) => {
     if (!filter.includes(key)) {
       if (key != 'rotate') {
         if (style[key] !== '') {
-          result[key] = style[key]
+          result[key] = style[key] as string | number
 
           if (needUnit.includes(key)) {
             result[key] += 'px'
@@ -71,37 +95,53 @@ export function getStyle(style, filter = []) {
   return result
 }
 
+export interface RotatedStyle extends Style {
+  right: number
+  bottom: number
+}
+
 // 获取一个组件旋转 rotate 后的样式
-export function getComponentRotatedStyle(style) {
-  style = { ...style }
+export function getComponentRotatedStyle(style: Style): RotatedStyle {
+  const newStyle: RotatedStyle = { ...style, right: 0, bottom: 0 }
   if (style.rotate != 0) {
     const newWidth = style.width * cos(style.rotate) + style.height * sin(style.rotate)
     const diffX = (style.width - newWidth) / 2 // 旋转后范围变小是正值，变大是负值
-    style.left += diffX
-    style.right = style.left + newWidth
+    newStyle.left += diffX
+    newStyle.right = newStyle.left + newWidth
 
     const newHeight = style.height * cos(style.rotate) + style.width * sin(style.rotate)
     const diffY = (newHeight - style.height) / 2 // 始终是正
-    style.top -= diffY
-    style.bottom = style.top + newHeight
+    newStyle.top -= diffY
+    newStyle.bottom = newStyle.top + newHeight
 
-    style.width = newWidth
-    style.height = newHeight
+    newStyle.width = newWidth
+    newStyle.height = newHeight
   } else {
-    style.bottom = style.top + style.height
-    style.right = style.left + style.width
+    newStyle.bottom = newStyle.top + newStyle.height
+    newStyle.right = newStyle.left + newStyle.width
   }
 
-  return style
+  return newStyle
 }
 
 const filterKeys = ['width', 'height', 'scale']
-export function getCanvasStyle(canvasStyleData) {
-  const result = {}
+
+export interface CanvasStyleData {
+  width: number
+  height: number
+  scale: number
+  color: string
+  opacity: number
+  background: string
+  fontSize: number
+}
+
+export function getCanvasStyle(canvasStyleData: CanvasStyleData): Record<string, string | number> {
+  const result: Record<string, string | number> = {}
   Object.keys(canvasStyleData)
     .filter((key) => !filterKeys.includes(key))
     .forEach((key) => {
-      result[key] = canvasStyleData[key]
+      result[key] = (canvasStyleData as Record<string, string | number>)[key]
       if (key === 'fontSize') {
         result[key] += 'px'
       }
@@ -110,7 +150,16 @@ export function getCanvasStyle(canvasStyleData) {
   return result
 }
 
-export function createGroupStyle(groupComponent) {
+export interface GroupComponent {
+  style: Style
+  propValue: Array<{
+    style: Style
+    groupStyle: Record<string, string>
+    component: string
+  }>
+}
+
+export function createGroupStyle(groupComponent: GroupComponent): void {
   const parentStyle = groupComponent.style
   groupComponent.propValue.forEach((component) => {
     // component.groupStyle 的 top left 是相对于 group 组件的位置
