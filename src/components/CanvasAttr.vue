@@ -10,11 +10,19 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
 import { mapState } from 'vuex'
+import type { CanvasStyleData } from '@/types/component'
+import type { EditorState } from '@/types/store'
+
+interface OptionsMap {
+  [key: string]: string
+}
 
 export default {
-  data() {
+  data(): {
+    options: OptionsMap
+  } {
     return {
       options: {
         color: '颜色',
@@ -24,9 +32,13 @@ export default {
       },
     }
   },
-  computed: mapState(['canvasStyleData']),
+  computed: {
+    ...mapState({
+      canvasStyleData: (state: EditorState): CanvasStyleData => state.canvasStyleData,
+    }),
+  },
   methods: {
-    isIncludesColor(str) {
+    isIncludesColor(str: string): boolean {
       return str.toLowerCase().includes('color')
     },
   },

@@ -18,49 +18,57 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
 import { mapState } from 'vuex'
+import type { ComponentData } from '@/types/component'
+import type { EditorState } from '@/types/store'
 
 export default {
-  computed: mapState(['componentData', 'curComponent', 'curComponentIndex']),
+  computed: {
+    ...mapState({
+      componentData: (state: EditorState): ComponentData[] => state.componentData,
+      curComponent: (state: EditorState): ComponentData | null => state.curComponent,
+      curComponentIndex: (state: EditorState): number | null => state.curComponentIndex,
+    }),
+  },
   methods: {
-    getComponent(index) {
+    getComponent(index: number): ComponentData {
       return this.componentData[this.componentData.length - 1 - index]
     },
 
-    transformIndex(index) {
+    transformIndex(index: number): number {
       return this.componentData.length - 1 - index
     },
 
-    onClick(index) {
+    onClick(index: number): void {
       if (!this.$store.state.rightList) {
         this.$store.commit('isShowRightList')
       }
       this.setCurComponent(index)
     },
 
-    deleteComponent() {
+    deleteComponent(): void {
       setTimeout(() => {
         this.$store.commit('deleteComponent')
         this.$store.commit('recordSnapshot')
       })
     },
 
-    upComponent() {
+    upComponent(): void {
       setTimeout(() => {
         this.$store.commit('upComponent')
         this.$store.commit('recordSnapshot')
       })
     },
 
-    downComponent() {
+    downComponent(): void {
       setTimeout(() => {
         this.$store.commit('downComponent')
         this.$store.commit('recordSnapshot')
       })
     },
 
-    setCurComponent(index) {
+    setCurComponent(index: number): void {
       this.$store.commit('setCurComponent', { component: this.componentData[index], index })
     },
   },

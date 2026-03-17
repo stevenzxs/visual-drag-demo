@@ -40,14 +40,27 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
 import { mapState } from 'vuex'
 import Modal from '@/components/Modal'
 import { eventList } from '@/utils/events'
+import type { ComponentData } from '@/types/component'
+import type { EditorState } from '@/types/store'
+
+interface EventItem {
+  key: string
+  label: string
+  param?: string
+}
 
 export default {
   components: { Modal },
-  data() {
+  data(): {
+    isShowEvent: boolean
+    eventURL: string
+    eventActiveName: string
+    eventList: EventItem[]
+  } {
     return {
       isShowEvent: false,
       eventURL: '',
@@ -55,14 +68,18 @@ export default {
       eventList,
     }
   },
-  computed: mapState(['curComponent']),
+  computed: {
+    ...mapState({
+      curComponent: (state: EditorState): ComponentData | null => state.curComponent,
+    }),
+  },
   methods: {
-    addEvent(event, param) {
+    addEvent(event: string, param?: string): void {
       this.isShowEvent = false
       this.$store.commit('addEvent', { event, param })
     },
 
-    removeEvent(event) {
+    removeEvent(event: string): void {
       this.$store.commit('removeEvent', event)
     },
   },
