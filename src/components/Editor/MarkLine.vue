@@ -92,7 +92,7 @@ export default defineComponent({
 
       this.hideLine()
       components.forEach((component) => {
-        if (component == this.curComponent) return
+        if (component == this.curComponent || !component.style) return
         const componentStyle = getComponentRotatedStyle(component.style)
         const { top, left, bottom, right } = componentStyle
         const componentHalfwidth = componentStyle.width / 2

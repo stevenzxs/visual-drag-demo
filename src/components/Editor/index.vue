@@ -277,7 +277,7 @@ export default defineComponent({
       const { x, y } = this.start
       // 计算所有的组件数据，判断是否在选中区域内
       ;(this.componentData as ComponentData[]).forEach((component) => {
-        if (component.isLock) return
+        if (component.isLock || !component.style) return
 
         const { left, top, width, height } = getComponentRotatedStyle(component.style)
         if (x <= left && y <= top && left + width <= x + this.width && top + height <= y + this.height) {
