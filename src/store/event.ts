@@ -1,11 +1,24 @@
+import type { ComponentData } from '@/types/component'
+
+interface EventState {
+  curComponent: ComponentData | null
+}
+
 export default {
   mutations: {
-    addEvent({ curComponent }, { event, param }) {
-      curComponent.events[event] = param
+    addEvent({ curComponent }: EventState, { event, param }: { event: string; param: any }) {
+      if (curComponent) {
+        if (!curComponent.events) {
+          curComponent.events = {}
+        }
+        curComponent.events[event] = param
+      }
     },
 
-    removeEvent({ curComponent }, event) {
-      delete curComponent.events[event]
+    removeEvent({ curComponent }: EventState, event: string) {
+      if (curComponent?.events) {
+        delete curComponent.events[event]
+      }
     },
   },
 }

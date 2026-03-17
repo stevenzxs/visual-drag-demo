@@ -5,6 +5,25 @@ import decomposeComponent from '@/utils/decomposeComponent'
 import { $ } from '@/utils/utils'
 import { commonStyle, commonAttr } from '@/custom-component/component-list'
 import { createGroupStyle } from '@/utils/style'
+import type { ComponentData, ComponentStyle } from '@/types/component'
+
+interface AreaData {
+  style: {
+    top: number
+    left: number
+    width: number
+    height: number
+  }
+  components: ComponentData[]
+}
+
+interface ComposeState {
+  areaData: AreaData
+  editor: HTMLElement | null
+  componentData: ComponentData[]
+  curComponent: ComponentData | null
+  curComponentIndex: number | null
+}
 
 export default {
   state: {
@@ -17,38 +36,38 @@ export default {
         height: 0,
       },
       components: [],
-    },
-    editor: null,
+    } as AreaData,
+    editor: null as HTMLElement | null,
   },
   mutations: {
-    getEditor(state) {
-      state.editor = $('#editor')
+    getEditor(state: ComposeState) {
+      state.editor = $('#editor') as HTMLElement
     },
 
-    setAreaData(state, data) {
+    setAreaData(state: ComposeState, data: AreaData) {
       state.areaData = data
     },
 
-    compose({ componentData, areaData, editor }) {
-      const components = []
+    compose({ componentData, areaData, editor }: ComposeState) {
+      const components: ComponentData[] = []
       areaData.components.forEach((component) => {
-        if (component.component != 'Group') {
+        if (component.component !== 'Group') {
           components.push(component)
         } else {
           // 如果要组合的组件中，已经存在组合数据，则需要提前拆分
           const parentStyle = { ...component.style }
-          const subComponents = component.propValue
-          const editorRect = editor.getBoundingClientRect()
+          const subComponents = component.propValue as ComponentData[]
+          const editorRect = editor!.getBoundingClientRect()
 
           subComponents.forEach((component) => {
             decomposeComponent(component, editorRect, parentStyle)
           })
 
-          components.push(...component.propValue)
+          components.push(...(component.propValue as ComponentData[]))
         }
       })
 
-      const groupComponent = {
+      const groupComponent: ComponentData = {
         id: generateID(),
         component: 'Group',
         label: '组合',
@@ -79,10 +98,10 @@ export default {
     },
 
     // 将已经放到 Group 组件数据删除，也就是在 componentData 中删除，因为它们已经从 componentData 挪到 Group 组件中了
-    batchDeleteComponent({ componentData }, deleteData) {
+    batchDeleteComponent({ componentData }: ComposeState, deleteData: ComponentData[]) {
       deleteData.forEach((component) => {
         for (let i = 0, len = componentData.length; i < len; i++) {
-          if (component.id == componentData[i].id) {
+          if (component.id === componentData[i].id) {
             componentData.splice(i, 1)
             break
           }
@@ -90,10 +109,12 @@ export default {
       })
     },
 
-    decompose({ curComponent, editor }) {
+    decompose({ curComponent, editor }: ComposeState) {
+      if (!curComponent) return
+
       const parentStyle = { ...curComponent.style }
-      const components = curComponent.propValue
-      const editorRect = editor.getBoundingClientRect()
+      const components = curComponent.propValue as ComponentData[]
+      const editorRect = editor!.getBoundingClientRect()
 
       store.commit('deleteComponent')
       components.forEach((component) => {
