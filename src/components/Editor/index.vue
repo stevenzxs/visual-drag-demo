@@ -71,8 +71,7 @@
 </template>
 
 <script lang="ts">
-import Vue from 'vue'
-import { mapState } from 'vuex'
+import { defineComponent } from 'vue'
 import Shape from './Shape.vue'
 import { getStyle, getComponentRotatedStyle, getShapeStyle, getSVGStyle, getCanvasStyle } from '@/utils/style'
 import { $, isPreventDrop } from '@/utils/utils'
@@ -83,9 +82,8 @@ import GroupComponentBox from './GroupComponentBox.vue'
 import eventBus from '@/utils/eventBus'
 import Grid from './Grid.vue'
 import { changeStyleWithScale } from '@/utils/translate'
-import type { ComponentData, ComponentStyle } from '@/types'
+import type { ComponentData, ComponentStyle, CanvasStyleData } from '@/types'
 import type { Point } from '@/utils/translate'
-import type { AreaData } from '@/store/area'
 
 interface AreaDataState {
   style: {
@@ -97,7 +95,7 @@ interface AreaDataState {
   components: ComponentData[]
 }
 
-export default Vue.extend({
+export default defineComponent({
   components: { Shape, ContextMenu, MarkLine, AreaComponent, Grid, GroupComponentBox },
   props: {
     isEdit: {
@@ -121,7 +119,24 @@ export default Vue.extend({
     }
   },
   computed: {
-    ...mapState(['componentData', 'curComponent', 'canvasStyleData', 'editor', 'isDarkMode', 'areaData']),
+    componentData(): ComponentData[] {
+      return (this.$store.state as any).componentData
+    },
+    curComponent(): ComponentData | null {
+      return (this.$store.state as any).curComponent
+    },
+    canvasStyleData(): CanvasStyleData {
+      return (this.$store.state as any).canvasStyleData
+    },
+    editor(): HTMLElement | null {
+      return (this.$store.state as any).editor
+    },
+    isDarkMode(): boolean {
+      return (this.$store.state as any).isDarkMode
+    },
+    areaData(): { components: ComponentData[]; style: any } {
+      return (this.$store.state as any).areaData
+    },
   },
   mounted() {
     // 获取编辑器元素
@@ -229,7 +244,7 @@ export default Vue.extend({
             if (style.bottom > bottom) bottom = style.bottom
           })
         } else {
-          style = getComponentRotatedStyle(component.style)
+          style = getComponentRotatedStyle(component.style) as unknown as Record<string, number>
         }
 
         if (style.left < left) left = style.left
@@ -308,14 +323,10 @@ export default Vue.extend({
 
     getTextareaHeight(element: ComponentData, text: string): number {
       let { lineHeight, fontSize, height } = element.style
-      if (lineHeight === '') {
-        lineHeight = 1.5
-      }
+      const lineHeightValue = lineHeight ?? 1.5
+      const fontSizeValue = fontSize ?? (this.canvasStyleData as { fontSize: number }).fontSize
 
-      const newHeight =
-        (text.split('<br>').length - 1)
-        * (lineHeight || 1.5)
-        * (fontSize || (this.canvasStyleData as { fontSize: number }).fontSize)
+      const newHeight = (text.split('<br>').length - 1) * Number(lineHeightValue) * Number(fontSizeValue)
       return (height || 0) > newHeight ? height || 0 : newHeight
     },
   },

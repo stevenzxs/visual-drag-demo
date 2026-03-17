@@ -1,5 +1,5 @@
 export interface Animation {
-  animationTime: number
+  animationTime?: number
   value?: string
   isLoop?: boolean
 }

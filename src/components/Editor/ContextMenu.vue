@@ -21,18 +21,29 @@
 </template>
 
 <script lang="ts">
-import Vue from 'vue'
+import { defineComponent } from 'vue'
 import { mapState } from 'vuex'
 import type { ComponentData } from '@/types'
 
-export default Vue.extend({
+export default defineComponent({
   data() {
     return {
       copyData: null as ComponentData | null,
     }
   },
   computed: {
-    ...mapState(['menuTop', 'menuLeft', 'menuShow', 'curComponent']),
+    menuTop(): number {
+      return (this.$store.state as any).menuTop
+    },
+    menuLeft(): number {
+      return (this.$store.state as any).menuLeft
+    },
+    menuShow(): boolean {
+      return (this.$store.state as any).menuShow
+    },
+    curComponent(): ComponentData | null {
+      return (this.$store.state as any).curComponent
+    },
   },
   methods: {
     lock() {

@@ -5,6 +5,7 @@ interface EventState {
 }
 
 export default {
+  state: {},
   mutations: {
     addEvent({ curComponent }: EventState, { event, param }: { event: string; param: any }) {
       if (curComponent) {

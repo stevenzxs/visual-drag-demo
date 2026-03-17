@@ -93,7 +93,6 @@ import type { ComponentInternalInstance } from 'vue'
 import { SunnyOutline, MoonOutline, ChevronDownOutline } from '@vicons/ionicons5'
 import generateID from '@/utils/generateID'
 import toast from '@/utils/toast'
-import { mapState } from 'vuex'
 import Preview from '@/components/Editor/Preview'
 import AceEditor from '@/components/Editor/AceEditor.vue'
 import { commonStyle, commonAttr } from '@/custom-component/component-list'
@@ -159,14 +158,24 @@ export default {
     }
   },
   computed: {
-    ...mapState({
-      componentData: (state: EditorState): ComponentData[] => state.componentData,
-      canvasStyleData: (state: EditorState): CanvasStyleData => state.canvasStyleData,
-      areaData: (state: EditorState): { components?: ComponentData[] } => state.areaData,
-      curComponent: (state: EditorState): ComponentData | null => state.curComponent,
-      curComponentIndex: (state: EditorState): number | null => state.curComponentIndex,
-      isDarkMode: (state: EditorState): boolean => state.isDarkMode,
-    }),
+    componentData(): ComponentData[] {
+      return (this.$store.state as any).componentData
+    },
+    canvasStyleData(): CanvasStyleData {
+      return (this.$store.state as any).canvasStyleData
+    },
+    areaData(): { components?: ComponentData[] } {
+      return (this.$store.state as any).areaData
+    },
+    curComponent(): ComponentData | null {
+      return (this.$store.state as any).curComponent
+    },
+    curComponentIndex(): number | null {
+      return (this.$store.state as any).curComponentIndex
+    },
+    isDarkMode(): boolean {
+      return (this.$store.state as any).isDarkMode
+    },
     showComponentAlign(): boolean {
       return (this.curComponent && !this.curComponent.isLock) || this.areaData?.components?.length > 1
     },

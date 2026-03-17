@@ -18,8 +18,7 @@
 </template>
 
 <script lang="ts">
-import Vue from 'vue'
-import { mapState } from 'vuex'
+import { defineComponent } from 'vue'
 import { getCanvasStyle } from '@/utils/style'
 import { changeStyleWithScale } from '@/utils/translate'
 import ComponentWrapper from './ComponentWrapper.vue'
@@ -27,7 +26,7 @@ import { deepCopy } from '@/utils/utils'
 import { toPng } from 'html-to-image'
 import type { ComponentData, CanvasStyleData } from '@/types'
 
-export default Vue.extend({
+export default defineComponent({
   components: { ComponentWrapper },
   props: {
     isScreenshot: {
@@ -42,10 +41,15 @@ export default Vue.extend({
     }
   },
   computed: {
-    ...mapState(['componentData', 'canvasStyleData']),
+    componentData(): ComponentData[] {
+      return (this.$store.state as any).componentData
+    },
+    canvasStyleData(): CanvasStyleData {
+      return (this.$store.state as any).canvasStyleData
+    },
   },
   created() {
-    this.copyData = deepCopy(this.componentData as ComponentData[])
+    this.copyData = deepCopy(this.componentData)
   },
   methods: {
     getCanvasStyle,

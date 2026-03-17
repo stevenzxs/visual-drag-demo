@@ -11,14 +11,14 @@
 </template>
 
 <script lang="ts">
-import Vue, { PropType } from 'vue'
+import { defineComponent, type PropType } from 'vue'
 
 interface Point {
   x: number
   y: number
 }
 
-export default Vue.extend({
+export default defineComponent({
   props: {
     start: {
       type: Object as PropType<Point>,

@@ -60,7 +60,7 @@ export default {
           const editorRect = editor!.getBoundingClientRect()
 
           subComponents.forEach((component) => {
-            decomposeComponent(component, editorRect, parentStyle)
+            decomposeComponent(component as any, editorRect, parentStyle)
           })
 
           components.push(...(component.propValue as ComponentData[]))
@@ -80,7 +80,7 @@ export default {
         propValue: components,
       }
 
-      createGroupStyle(groupComponent)
+      createGroupStyle(groupComponent as any)
 
       store.commit('addComponent', {
         component: groupComponent,
@@ -118,7 +118,7 @@ export default {
 
       store.commit('deleteComponent')
       components.forEach((component) => {
-        decomposeComponent(component, editorRect, parentStyle)
+        decomposeComponent(component as any, editorRect, parentStyle)
         store.commit('addComponent', { component })
       })
     },

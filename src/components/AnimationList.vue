@@ -5,7 +5,7 @@
       <n-button @click="previewAnimate">预览动画</n-button>
       <div>
         <n-tag
-          v-for="(tag, index) in curComponent.animations"
+          v-for="(tag, index) in (curComponent as ComponentData)?.animations || []"
           :key="index"
           closable
           @close="removeAnimation(index)"
@@ -54,18 +54,12 @@ import type { ComponentPublicInstance } from 'vue'
 import { SettingsOutline } from '@vicons/ionicons5'
 import Modal from '@/components/Modal'
 import eventBus from '@/utils/eventBus'
-import animationClassData from '@/utils/animationClassData'
+import animationClassData, { type AnimationClassCategory } from '@/utils/animationClassData'
 import { mapState } from 'vuex'
 import runAnimation from '@/utils/runAnimation'
 import AnimationSettingModal from './AnimationSettingModal.vue'
 import type { ComponentData, ComponentAnimation } from '@/types/component'
 import type { EditorState } from '@/types/store'
-
-interface AnimationItem {
-  label: string
-  value: string
-  children?: ComponentAnimation[]
-}
 
 interface AnimationWithPending extends ComponentAnimation {
   pending?: boolean
@@ -81,7 +75,7 @@ export default {
     isShowAnimation: boolean
     hoverPreviewAnimate: string
     animationActiveName: string
-    animationClassData: AnimationItem[]
+    animationClassData: AnimationClassCategory[]
     showAnimatePanel: boolean
     timer: ReturnType<typeof setTimeout> | null
     isShowAnimationSetting: boolean
@@ -91,7 +85,7 @@ export default {
       isShowAnimation: false,
       hoverPreviewAnimate: '',
       animationActiveName: '进入',
-      animationClassData,
+      animationClassData: animationClassData as AnimationClassCategory[],
       showAnimatePanel: false,
       timer: null,
       isShowAnimationSetting: false,

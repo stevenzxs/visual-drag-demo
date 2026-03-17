@@ -47,22 +47,24 @@ export default {
       this.setCurComponent(index)
     },
 
-    deleteComponent(): void {
+    deleteComponent(index: number): void {
       setTimeout(() => {
-        this.$store.commit('deleteComponent')
+        this.$store.commit('deleteComponent', index)
         this.$store.commit('recordSnapshot')
       })
     },
 
-    upComponent(): void {
+    upComponent(index: number): void {
       setTimeout(() => {
+        this.$store.commit('setCurComponent', { component: this.componentData[index], index })
         this.$store.commit('upComponent')
         this.$store.commit('recordSnapshot')
       })
     },
 
-    downComponent(): void {
+    downComponent(index: number): void {
       setTimeout(() => {
+        this.$store.commit('setCurComponent', { component: this.componentData[index], index })
         this.$store.commit('downComponent')
         this.$store.commit('recordSnapshot')
       })

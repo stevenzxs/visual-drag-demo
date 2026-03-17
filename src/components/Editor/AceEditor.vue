@@ -25,7 +25,7 @@
 </template>
 
 <script lang="ts">
-import Vue from 'vue'
+import { defineComponent } from 'vue'
 import { mapState } from 'vuex'
 import { SearchOutline, CloseOutline } from '@vicons/ionicons5'
 import ace from 'ace-builds'
@@ -37,7 +37,7 @@ import type { ComponentData, CanvasStyleData } from '@/types'
 
 type AceEditor = ReturnType<typeof ace.edit>
 
-export default Vue.extend({
+export default defineComponent({
   name: 'AceEditor',
   components: {
     SearchOutline,

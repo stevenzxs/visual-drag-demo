@@ -9,6 +9,7 @@ interface LayerState {
 }
 
 export default {
+  state: {},
   mutations: {
     upComponent(state: LayerState) {
       const { componentData, curComponentIndex } = state

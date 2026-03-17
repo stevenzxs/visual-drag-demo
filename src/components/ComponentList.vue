@@ -20,10 +20,10 @@ import componentList from '@/custom-component/component-list'
 
 export default {
   data(): {
-    componentList: ComponentData[]
+    componentList: any[]
   } {
     return {
-      componentList,
+      componentList: componentList as any[],
     }
   },
   methods: {

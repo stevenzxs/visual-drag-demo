@@ -27,14 +27,15 @@
 </template>
 
 <script lang="ts">
-import Vue, { PropType } from 'vue'
+import { defineComponent, type PropType } from 'vue'
 import { getStyle, getSVGStyle } from '@/utils/style'
 import runAnimation from '@/utils/runAnimation'
 import { mixins } from '@/utils/events'
 import eventBus from '@/utils/eventBus'
 import type { ComponentData } from '@/types'
+import type { ComponentPublicInstance } from 'vue'
 
-export default Vue.extend({
+export default defineComponent({
   mixins: [mixins],
   props: {
     config: {
@@ -44,7 +45,7 @@ export default Vue.extend({
     },
   },
   mounted() {
-    runAnimation((this.$refs.component as Vue).$el, this.config.animations)
+    runAnimation((this.$refs.component as ComponentPublicInstance).$el, this.config.animations)
   },
   methods: {
     getStyle,

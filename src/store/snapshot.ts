@@ -32,7 +32,7 @@ export default {
         state.snapshotIndex--
         let componentData = deepCopy(state.snapshotData[state.snapshotIndex]) || getDefaultcomponentData()
 
-        componentData = changeComponentsSizeWithScale(state.lastScale, componentData)
+        componentData = changeComponentsSizeWithScale(state.lastScale, componentData) as ComponentData[]
         store.commit('setComponentData', componentData)
         // 更新当前选中组件的引用
         const curComponent = componentData.find((component) => component.id === state.curComponent?.id)

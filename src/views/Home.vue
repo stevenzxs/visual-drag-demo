@@ -64,7 +64,6 @@ import EventList from '@/components/EventList' // 右侧事件列表
 import componentList from '@/custom-component/component-list' // 左侧列表数据
 import Toolbar from '@/components/Toolbar'
 import { deepCopy } from '@/utils/utils'
-import { mapState } from 'vuex'
 import generateID from '@/utils/generateID'
 import { listenGlobalKeyDown } from '@/utils/shortcutKey'
 import RealTimeComponentList from '@/components/RealTimeComponentList'
@@ -72,7 +71,6 @@ import CanvasAttr from '@/components/CanvasAttr'
 import { changeComponentSizeWithScale } from '@/utils/changeComponentsSizeWithScale'
 import { setDefaultcomponentData } from '@/store/snapshot'
 import type { ComponentData } from '@/types/component'
-import type { EditorState } from '@/types/store'
 
 export default {
   components: {
@@ -94,15 +92,27 @@ export default {
     }
   },
   computed: {
-    ...mapState({
-      componentData: (state: EditorState) => state.componentData,
-      curComponent: (state: EditorState) => state.curComponent,
-      isClickComponent: (state: EditorState) => state.isClickComponent,
-      canvasStyleData: (state: EditorState) => state.canvasStyleData,
-      editor: (state: EditorState) => state.editor,
-      rightList: (state: EditorState) => state.rightList,
-      isDarkMode: (state: EditorState) => state.isDarkMode,
-    }),
+    componentData(): ComponentData[] {
+      return (this.$store.state as any).componentData
+    },
+    curComponent(): ComponentData | null {
+      return (this.$store.state as any).curComponent
+    },
+    isClickComponent(): boolean {
+      return (this.$store.state as any).isClickComponent
+    },
+    canvasStyleData(): any {
+      return (this.$store.state as any).canvasStyleData
+    },
+    editor(): HTMLElement | null {
+      return (this.$store.state as any).editor
+    },
+    rightList(): boolean {
+      return (this.$store.state as any).rightList
+    },
+    isDarkMode(): boolean {
+      return (this.$store.state as any).isDarkMode
+    },
     scale(): number {
       return this.canvasStyleData.scale / 100
     },

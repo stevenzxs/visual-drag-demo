@@ -3,7 +3,12 @@
     <div class="div-events">
       <n-button @click="isShowEvent = true">添加事件</n-button>
       <div>
-        <n-tag v-for="event in Object.keys(curComponent.events)" :key="event" closable @close="removeEvent(event)">
+        <n-tag
+          v-for="event in Object.keys(curComponent?.events || {})"
+          :key="event"
+          closable
+          @close="removeEvent(event)"
+        >
           {{ event }}
         </n-tag>
       </div>
@@ -41,11 +46,9 @@
 </template>
 
 <script lang="ts">
-import { mapState } from 'vuex'
 import Modal from '@/components/Modal'
 import { eventList } from '@/utils/events'
 import type { ComponentData } from '@/types/component'
-import type { EditorState } from '@/types/store'
 
 interface EventItem {
   key: string
@@ -69,9 +72,9 @@ export default {
     }
   },
   computed: {
-    ...mapState({
-      curComponent: (state: EditorState): ComponentData | null => state.curComponent,
-    }),
+    curComponent(): ComponentData | null {
+      return (this.$store.state as any).curComponent
+    },
   },
   methods: {
     addEvent(event: string, param?: string): void {

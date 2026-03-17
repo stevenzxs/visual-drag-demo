@@ -5,6 +5,7 @@ interface LockState {
 }
 
 export default {
+  state: {},
   mutations: {
     lock({ curComponent }: LockState) {
       if (curComponent) {

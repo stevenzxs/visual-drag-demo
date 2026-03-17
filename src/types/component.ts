@@ -48,6 +48,7 @@ export interface ComponentLinkage {
 export interface ComponentAnimation {
   label: string
   value: string
+  animationTime?: number
 }
 
 export interface ComponentData {

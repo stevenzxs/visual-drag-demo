@@ -5,8 +5,8 @@
         v-for="(item, index) in propValue.data"
         :key="index"
         :class="{
-          stripe: propValue.stripe && index % 2,
-          bold: propValue.thBold && index === 0,
+          stripe: propValue.stripe && Boolean(Number(index) % 2),
+          bold: propValue.thBold && Number(index) === 0,
         }"
       >
         <td v-for="(e, i) in item" :key="i">{{ e }}</td>

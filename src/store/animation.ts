@@ -5,6 +5,7 @@ interface AnimationState {
 }
 
 export default {
+  state: {},
   mutations: {
     addAnimation({ curComponent }: AnimationState, animation: ComponentAnimation) {
       curComponent?.animations?.push(animation)
