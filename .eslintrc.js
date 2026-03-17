@@ -3,8 +3,13 @@ module.exports = {
   env: {
     node: true,
   },
-  ignorePatterns: ['iconfont.js'],
-  extends: ['plugin:vue/vue3-recommended', 'plugin:prettier/recommended'],
+  ignorePatterns: ['iconfont.js', '*.config.js', '*.config.ts', '.eslintrc.js', 'babel.config.js', 'scripts/*'],
+  extends: [
+    'plugin:@typescript-eslint/recommended',
+    'plugin:vue/vue3-recommended',
+    'eslint:recommended',
+    'plugin:prettier/recommended',
+  ],
   parserOptions: {
     parser: '@typescript-eslint/parser',
     ecmaVersion: 2020,
@@ -54,5 +59,10 @@ module.exports = {
     'vuejs-accessibility/mouse-events-have-key-events': 'off',
     'vuejs-accessibility/alt-text': 'off',
     'vue/no-mutating-props': 'off',
+    '@typescript-eslint/no-explicit-any': 'off',
+    '@typescript-eslint/no-require-imports': 'off',
+    '@typescript-eslint/no-unused-vars': 'warn',
+    '@typescript-eslint/no-unused-expressions': 'off',
+    '@typescript-eslint/no-empty-object-type': 'off',
   },
 }

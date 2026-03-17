@@ -64,6 +64,7 @@ export interface ComponentData {
   groupStyle?: any
   isLock?: boolean
   icon?: string
+  [key: string]: any
 }
 
 export interface CanvasStyleData {

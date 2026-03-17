@@ -7,11 +7,11 @@ export interface Point {
 }
 
 export interface Style {
-  left: number
-  top: number
-  width: number
-  height: number
-  rotate: number
+  left?: number
+  top?: number
+  width?: number
+  height?: number
+  rotate?: number
 }
 
 // 角度转弧度
