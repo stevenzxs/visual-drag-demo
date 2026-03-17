@@ -12,12 +12,13 @@
 </template>
 
 <script lang="ts">
-import Vue from 'vue'
+import { defineComponent } from 'vue'
 import { mapState } from 'vuex'
 import eventBus from '@/utils/eventBus'
 import { getComponentRotatedStyle } from '@/utils/style'
 import type { ComponentData, ComponentStyle } from '@/types'
 import type { RotatedStyle } from '@/utils/style'
+import type { ComponentPublicInstance } from 'vue'
 
 interface LineStatus {
   xt: boolean
@@ -41,7 +42,7 @@ interface LineConditions {
   left: LineCondition[]
 }
 
-export default Vue.extend({
+export default defineComponent({
   data() {
     return {
       lines: ['xt', 'xc', 'xb', 'yl', 'yc', 'yr'] as string[], // 分别对应三条横线和三条竖线
@@ -57,12 +58,17 @@ export default Vue.extend({
     }
   },
   computed: {
-    ...mapState(['curComponent', 'componentData']),
+    curComponent(): ComponentData | null {
+      return (this.$store.state as any).curComponent
+    },
+    componentData(): ComponentData[] {
+      return (this.$store.state as any).componentData
+    },
   },
   mounted() {
     // 监听元素移动和不移动的事件
-    eventBus.on('move', (isDownward: boolean, isRightward: boolean) => {
-      this.showLine(isDownward, isRightward)
+    eventBus.on('move', (payload: { isDownward: boolean; isRightward: boolean }) => {
+      this.showLine(payload.isDownward, payload.isRightward)
     })
 
     eventBus.on('unmove', () => {
@@ -77,9 +83,10 @@ export default Vue.extend({
     },
 
     showLine(isDownward: boolean, isRightward: boolean): void {
-      const lines = this.$refs as Record<string, Vue[]>
+      const lines = this.$refs as Record<string, ComponentPublicInstance[]>
       const components = this.componentData as ComponentData[]
-      const curComponentStyle = getComponentRotatedStyle((this.curComponent as ComponentData).style)
+      if (!this.curComponent?.style) return
+      const curComponentStyle = getComponentRotatedStyle(this.curComponent.style)
       const curComponentHalfwidth = curComponentStyle.width / 2
       const curComponentHalfHeight = curComponentStyle.height / 2
 
@@ -171,7 +178,7 @@ export default Vue.extend({
         }
 
         const needToShow: string[] = []
-        const { rotate } = (this.curComponent as ComponentData).style
+        const { rotate } = this.curComponent?.style || {}
         Object.keys(conditions).forEach((key) => {
           // 遍历符合的条件并处理
           conditions[key as keyof LineConditions].forEach((condition) => {
@@ -182,8 +189,7 @@ export default Vue.extend({
               value:
                 rotate != 0 ? this.translatecurComponentShift(key, condition, curComponentStyle) : condition.dragShift,
             })
-
-            condition.lineNode.style[key as keyof CSSStyleDeclaration] = `${condition.lineShift}px`
+            ;(condition.lineNode.style as any)[key] = `${condition.lineShift}px`
             needToShow.push(condition.line)
           })
         })
@@ -197,7 +203,8 @@ export default Vue.extend({
     },
 
     translatecurComponentShift(key: string, condition: LineCondition, curComponentStyle: RotatedStyle): number {
-      const { width, height } = (this.curComponent as ComponentData).style as ComponentStyle
+      if (!this.curComponent?.style) return 0
+      const { width, height } = this.curComponent.style
       if (key == 'top') {
         return Math.round(condition.dragShift - ((height || 0) - curComponentStyle.height) / 2)
       }
