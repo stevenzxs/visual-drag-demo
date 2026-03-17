@@ -1,24 +1,33 @@
 import store from './index'
 import { deepCopy } from '@/utils/utils'
 import changeComponentsSizeWithScale from '@/utils/changeComponentsSizeWithScale'
+import type { ComponentData } from '@/types/component'
 
 // 设置画布默认数据 https://github.com/woai3c/visual-drag-demo/issues/92
-let defaultcomponentData = []
-function getDefaultcomponentData() {
+let defaultcomponentData: ComponentData[] = []
+function getDefaultcomponentData(): ComponentData[] {
   return JSON.parse(JSON.stringify(defaultcomponentData))
 }
 
-export function setDefaultcomponentData(data = []) {
+export function setDefaultcomponentData(data: ComponentData[] = []) {
   defaultcomponentData = data
+}
+
+interface SnapshotState {
+  snapshotData: ComponentData[][]
+  snapshotIndex: number
+  componentData: ComponentData[]
+  curComponent: ComponentData | null
+  lastScale: number
 }
 
 export default {
   state: {
     snapshotData: [], // 编辑器快照数据
     snapshotIndex: -1, // 快照索引
-  },
+  } as Pick<SnapshotState, 'snapshotData' | 'snapshotIndex'>,
   mutations: {
-    undo(state) {
+    undo(state: SnapshotState) {
       if (state.snapshotIndex >= 0) {
         state.snapshotIndex--
         let componentData = deepCopy(state.snapshotData[state.snapshotIndex]) || getDefaultcomponentData()
@@ -32,7 +41,7 @@ export default {
       }
     },
 
-    redo(state) {
+    redo(state: SnapshotState) {
       if (state.snapshotIndex < state.snapshotData.length - 1) {
         state.snapshotIndex++
         let componentData = changeComponentsSizeWithScale(
@@ -43,10 +52,10 @@ export default {
       }
     },
 
-    recordSnapshot(state) {
+    recordSnapshot(state: SnapshotState) {
       // 添加新的快照
       let copyData = deepCopy(state.componentData)
-      copyData.forEach((v) => (v.lastScale = state.lastScale))
+      copyData.forEach((v: any) => (v.lastScale = state.lastScale))
       state.snapshotData[++state.snapshotIndex] = copyData
       // 在 undo 过程中，添加新的快照时，要将它后面的快照清理掉
       if (state.snapshotIndex < state.snapshotData.length - 1) {
