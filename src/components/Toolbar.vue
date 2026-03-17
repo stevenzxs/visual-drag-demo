@@ -46,13 +46,13 @@
         </template>
       </n-switch>
       <n-dropdown
-        v-if="showComponentAlign"
+        :show="showComponentAlign"
         :options="alignOptions"
         class="align-dropdown"
         trigger="click"
         @select="handleComponentAlign"
       >
-        <n-button type="primary">
+        <n-button type="primary" :disabled="!showComponentAlign">
           对齐方式
           <template #icon>
             <n-icon>
@@ -404,6 +404,8 @@ export default {
   background: var(--main-bg-color);
   border-color: var(--ace-bg-color);
   border-bottom: 1px solid var(--border-color);
+  min-height: 64px;
+  box-sizing: border-box;
 
   .align-dropdown {
     margin-left: 10px;
