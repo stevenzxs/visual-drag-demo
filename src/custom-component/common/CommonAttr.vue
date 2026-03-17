@@ -1,5 +1,5 @@
 <template>
-  <div v-if="curComponent" class="v-common-attr" @mousedown="setInitial(curComponent.style)">
+  <div v-if="curComponent?.style" class="v-common-attr" @mousedown="setInitial(curComponent.style)">
     <n-collapse v-model:expanded-names="activeNames" accordion @update:expanded-names="onChange">
       <n-collapse-item title="通用样式" name="style">
         <n-form>
@@ -76,7 +76,7 @@ export default defineComponent({
   },
   computed: {
     styleKeys(): { key: string; label: string }[] {
-      if (this.curComponent) {
+      if (this.curComponent?.style) {
         const curComponentStyleKeys = Object.keys(this.curComponent.style)
         return this.styleData.filter((item) => curComponentStyleKeys.includes(item.key))
       }
@@ -89,7 +89,7 @@ export default defineComponent({
   },
   watch: {
     curComponent() {
-      this.activeNames = this.curComponent.collapseName ? [this.curComponent.collapseName] : []
+      this.activeNames = this.curComponent?.collapseName ? [this.curComponent.collapseName] : []
     },
   },
   created() {
