@@ -108,7 +108,17 @@ export interface RotatedStyle extends Style {
 
 // 获取一个组件旋转 rotate 后的样式
 export function getComponentRotatedStyle(style: Style | null | undefined): RotatedStyle {
-  if (!style) return { right: 0, bottom: 0 } as RotatedStyle
+  if (!style) {
+    return {
+      width: 0,
+      height: 0,
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      rotate: 0,
+    } as RotatedStyle
+  }
   const newStyle: RotatedStyle = { ...style, right: 0, bottom: 0 }
   if (style.rotate != 0) {
     const newWidth = style.width * cos(style.rotate) + style.height * sin(style.rotate)
