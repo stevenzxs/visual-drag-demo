@@ -26,9 +26,6 @@ import SVGStarComponent from '@/custom-component/svgs/SVGStar/Component'
 import SVGStarAttr from '@/custom-component/svgs/SVGStar/Attr'
 import SVGTriangleComponent from '@/custom-component/svgs/SVGTriangle/Component'
 import SVGTriangleAttr from '@/custom-component/svgs/SVGTriangle/Attr'
-import ProjectorControlComponent from '@/custom-component/ProjectorControl/Component'
-import ProjectorControlAttr from '@/custom-component/ProjectorControl/Attr'
-
 interface ComponentMap {
   [key: string]: {
     component: any
@@ -49,7 +46,6 @@ const componentMap: ComponentMap = {
   VChart: { component: VChartComponent, attr: VChartAttr },
   SVGStar: { component: SVGStarComponent, attr: SVGStarAttr },
   SVGTriangle: { component: SVGTriangleComponent, attr: SVGTriangleAttr },
-  ProjectorControl: { component: ProjectorControlComponent, attr: ProjectorControlAttr },
 }
 
 export function registerCustomComponents(app: App): void {

@@ -184,6 +184,7 @@ export default {
     deselectCurComponent(e: MouseEvent): void {
       if (!this.isClickComponent) {
         this.$store.commit('setCurComponent', { component: null, index: null })
+        this.$store.commit('clearSelectedComponents')
       }
 
       // 0 左击 1 滚轮 2 右击

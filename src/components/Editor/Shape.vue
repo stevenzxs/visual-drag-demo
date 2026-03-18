@@ -1,5 +1,10 @@
 <template>
-  <div class="shape" :class="{ active }" @click="selectCurComponent" @mousedown="handleMouseDownOnShape">
+  <div
+    class="shape"
+    :class="{ active: active || isSelected }"
+    @click="selectCurComponent"
+    @mousedown="handleMouseDownOnShape"
+  >
     <span
       :class="['iconfont', 'icon-xiangyouxuanzhuan', { 'control-hidden': !isActive() }]"
       @mousedown="handleRotate"
@@ -91,9 +96,12 @@ export default defineComponent({
     }
   },
   computed: {
-    ...mapState(['curComponent', 'editor', 'showRight']),
+    ...mapState(['curComponent', 'editor', 'showRight', 'selectedComponents']),
     scale(): number {
       return (this.$store.state.canvasStyleData.scale as number) / 100
+    },
+    isSelected(): boolean {
+      return this.selectedComponents.some((c: ComponentData) => c.id === this.element.id)
     },
   },
   mounted() {
@@ -243,7 +251,34 @@ export default defineComponent({
       }
 
       e.stopPropagation()
-      this.$store.commit('setCurComponent', { component: this.element, index: this.index })
+
+      // Ctrl+点击 多选功能
+      if (e.ctrlKey || e.metaKey) {
+        if (this.isSelected) {
+          // 如果已选中，则取消选中
+          this.$store.commit('removeSelectedComponent', this.element.id)
+          // 如果取消的是当前主选组件，需要更新主选组件
+          if (this.curComponent?.id === this.element.id) {
+            const lastSelected = this.selectedComponents[this.selectedComponents.length - 1]
+            this.$store.commit('setCurComponent', {
+              component: lastSelected || null,
+              index: lastSelected
+                ? this.$store.state.componentData.findIndex((c: ComponentData) => c.id === lastSelected.id)
+                : null,
+            })
+          }
+        } else {
+          // 添加到多选列表
+          this.$store.commit('addSelectedComponent', this.element)
+          this.$store.commit('setCurComponent', { component: this.element, index: this.index })
+        }
+      } else {
+        // 普通点击，清空多选列表，只选中当前组件
+        this.$store.commit('clearSelectedComponents')
+        this.$store.commit('addSelectedComponent', this.element)
+        this.$store.commit('setCurComponent', { component: this.element, index: this.index })
+      }
+
       if (this.element.isLock) return
 
       this.cursors = this.getCursor() // 根据旋转角度获取光标位置

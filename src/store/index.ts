@@ -27,6 +27,7 @@ interface StoreState extends EditorState {
     index: number
   } | null
   isCut: boolean
+  selectedComponents: ComponentData[]
 }
 
 const data = {
@@ -60,6 +61,7 @@ const data = {
     isClickComponent: false,
     rightList: true,
     isDarkMode: false,
+    selectedComponents: [] as ComponentData[], // 多选组件列表
   } as StoreState,
   mutations: {
     ...animation.mutations,
@@ -120,6 +122,25 @@ const data = {
     ) {
       state.curComponent = component
       state.curComponentIndex = index
+    },
+
+    // 多选组件相关 mutations
+    addSelectedComponent(state: StoreState, component: ComponentData) {
+      const exists = state.selectedComponents.find((c) => c.id === component.id)
+      if (!exists) {
+        state.selectedComponents.push(component)
+      }
+    },
+
+    removeSelectedComponent(state: StoreState, componentId: string) {
+      const index = state.selectedComponents.findIndex((c) => c.id === componentId)
+      if (index > -1) {
+        state.selectedComponents.splice(index, 1)
+      }
+    },
+
+    clearSelectedComponents(state: StoreState) {
+      state.selectedComponents = []
     },
 
     setShapeStyle(

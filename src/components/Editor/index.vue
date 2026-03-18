@@ -20,7 +20,7 @@
       :key="item.id"
       :default-style="item.style"
       :style="getShapeStyle(item.style)"
-      :active="item.id === (curComponent || {}).id"
+      :active="item.id === (curComponent || {}).id || selectedComponents.some((c) => c.id === item.id)"
       :element="item"
       :index="index"
       :class="{ lock: item.isLock }"
@@ -139,6 +139,9 @@ export default defineComponent({
     },
     scale(): number {
       return ((this.$store.state as any).canvasStyleData.scale as number) / 100
+    },
+    selectedComponents(): ComponentData[] {
+      return (this.$store.state as any).selectedComponents
     },
   },
   mounted() {

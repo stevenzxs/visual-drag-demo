@@ -283,32 +283,6 @@ const list = [
       borderRadius: '',
     },
   },
-  {
-    component: 'ProjectorControl',
-    label: '投影仪控制',
-    category: 'advanced',
-    icon: 'projector',
-    propValue: {
-      statusLabel: '投影仪状态',
-      statusOn: '已开启',
-      statusOff: '已关闭',
-      closeText: '关闭投影仪',
-      upText: '升起幕布',
-      pauseText: '暂停',
-      downText: '降下幕布',
-      showIcon: true,
-      statusColor: '#838485',
-      onColor: '#1c82ef',
-      offColor: '#999999',
-      closeBtnColor: '#f8c0c4',
-      closeBtnBg: '#f5212c',
-    },
-    style: {
-      width: 400,
-      height: 500,
-      borderRadius: '',
-    },
-  },
 ]
 
 for (let i = 0, len = list.length; i < len; i++) {
