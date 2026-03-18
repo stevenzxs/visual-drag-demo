@@ -26,3 +26,11 @@ export default defineComponent({
   },
 })
 </script>
+
+<style lang="scss" scoped>
+.attr-list {
+  .n-form-item {
+    margin-bottom: 12px;
+  }
+}
+</style>

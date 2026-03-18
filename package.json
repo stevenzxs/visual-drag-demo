@@ -21,6 +21,7 @@
     ]
   },
   "dependencies": {
+    "@vicons/antd": "^0.13.0",
     "ace-builds": "^1.12.3",
     "core-js": "^3.8.3",
     "echarts": "^5.4.1",

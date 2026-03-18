@@ -1,0 +1,247 @@
+{
+  "version": "2.8",
+  "children": [
+    {
+      "type": "frame",
+      "id": "Dr7St",
+      "x": 100,
+      "y": 100,
+      "name": "Projector Control",
+      "width": 400,
+      "height": 520,
+      "fill": "#FFFFFF",
+      "cornerRadius": 24,
+      "stroke": {
+        "thickness": 1,
+        "fill": "#E5E7EB"
+      },
+      "layout": "vertical",
+      "gap": 32,
+      "padding": 40,
+      "alignItems": "center",
+      "children": [
+        {
+          "type": "text",
+          "id": "hIkk1",
+          "name": "statusTitle",
+          "fill": "#6B7280",
+          "content": "投影仪状态",
+          "fontFamily": "Inter",
+          "fontSize": 16,
+          "fontWeight": "normal"
+        },
+        {
+          "type": "text",
+          "id": "CFG8w",
+          "name": "statusOn",
+          "fill": "#3B82F6",
+          "content": "已开启",
+          "fontFamily": "Inter",
+          "fontSize": 48,
+          "fontWeight": "bold"
+        },
+        {
+          "type": "frame",
+          "id": "i7oLg",
+          "name": "Power Button",
+          "width": 120,
+          "height": 120,
+          "fill": "#00000000",
+          "layout": "none",
+          "children": [
+            {
+              "type": "ellipse",
+              "id": "eQhtk",
+              "x": 0,
+              "y": 0,
+              "name": "powerEllipse",
+              "fill": "#EFF6FF",
+              "width": 120,
+              "height": 120,
+              "stroke": {
+                "thickness": 3,
+                "fill": "#3B82F6"
+              }
+            },
+            {
+              "type": "icon_font",
+              "id": "okpJC",
+              "x": 36,
+              "y": 36,
+              "name": "powerIconAbs",
+              "width": 48,
+              "height": 48,
+              "iconFontName": "power",
+              "iconFontFamily": "lucide",
+              "fill": "#3B82F6"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "xyseA",
+          "name": "Close Button",
+          "width": 320,
+          "height": 56,
+          "fill": "#EF4444",
+          "cornerRadius": 28,
+          "gap": 8,
+          "justifyContent": "center",
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "icon_font",
+              "id": "7W1D9",
+              "name": "closeBtnIcon",
+              "width": 20,
+              "height": 20,
+              "iconFontName": "power",
+              "iconFontFamily": "lucide",
+              "fill": "#FFFFFF"
+            },
+            {
+              "type": "text",
+              "id": "zpq8V",
+              "name": "closeBtnText",
+              "fill": "#FFFFFF",
+              "content": "关闭投影仪",
+              "fontFamily": "Inter",
+              "fontSize": 18,
+              "fontWeight": "600"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "1OF8j",
+      "x": 100,
+      "y": 640,
+      "name": "Action Buttons",
+      "width": 400,
+      "height": 120,
+      "fill": "#00000000",
+      "gap": 16,
+      "children": [
+        {
+          "type": "frame",
+          "id": "fIyU7",
+          "name": "Up Button",
+          "width": 120,
+          "height": 120,
+          "fill": "#FFFFFF",
+          "cornerRadius": 16,
+          "stroke": {
+            "thickness": 1,
+            "fill": "#E5E7EB"
+          },
+          "layout": "vertical",
+          "gap": 8,
+          "justifyContent": "center",
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "icon_font",
+              "id": "vTi3C",
+              "name": "upIcon",
+              "width": 24,
+              "height": 24,
+              "iconFontName": "chevron-up",
+              "iconFontFamily": "lucide",
+              "fill": "#374151"
+            },
+            {
+              "type": "text",
+              "id": "QDrgM",
+              "name": "upText",
+              "fill": "#374151",
+              "content": "升起幕布",
+              "fontFamily": "Inter",
+              "fontSize": 14,
+              "fontWeight": "normal"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "3Jjvy",
+          "name": "Pause Button",
+          "width": 120,
+          "height": 120,
+          "fill": "#FFFFFF",
+          "cornerRadius": 16,
+          "stroke": {
+            "thickness": 1,
+            "fill": "#E5E7EB"
+          },
+          "layout": "vertical",
+          "gap": 8,
+          "justifyContent": "center",
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "icon_font",
+              "id": "MDmtn",
+              "name": "pauseIcon",
+              "width": 24,
+              "height": 24,
+              "iconFontName": "pause",
+              "iconFontFamily": "lucide",
+              "fill": "#374151"
+            },
+            {
+              "type": "text",
+              "id": "YDKpA",
+              "name": "pauseText",
+              "fill": "#374151",
+              "content": "暂停",
+              "fontFamily": "Inter",
+              "fontSize": 14,
+              "fontWeight": "normal"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "5UCiG",
+          "name": "Down Button",
+          "width": 120,
+          "height": 120,
+          "fill": "#FFFFFF",
+          "cornerRadius": 16,
+          "stroke": {
+            "thickness": 1,
+            "fill": "#E5E7EB"
+          },
+          "layout": "vertical",
+          "gap": 8,
+          "justifyContent": "center",
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "icon_font",
+              "id": "fwjf8",
+              "name": "downIcon",
+              "width": 24,
+              "height": 24,
+              "iconFontName": "chevron-down",
+              "iconFontFamily": "lucide",
+              "fill": "#374151"
+            },
+            {
+              "type": "text",
+              "id": "aTCrw",
+              "name": "downText",
+              "fill": "#374151",
+              "content": "降下幕布",
+              "fontFamily": "Inter",
+              "fontSize": 14,
+              "fontWeight": "normal"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

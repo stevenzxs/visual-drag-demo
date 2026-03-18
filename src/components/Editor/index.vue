@@ -137,6 +137,9 @@ export default defineComponent({
     areaData(): { components: ComponentData[]; style: any } {
       return (this.$store.state as any).areaData
     },
+    scale(): number {
+      return ((this.$store.state as any).canvasStyleData.scale as number) / 100
+    },
   },
   mounted() {
     // 获取编辑器元素
@@ -166,20 +169,20 @@ export default defineComponent({
 
       const startX = e.clientX
       const startY = e.clientY
-      this.start.x = startX - this.editorX
-      this.start.y = startY - this.editorY
+      this.start.x = (startX - this.editorX) / this.scale
+      this.start.y = (startY - this.editorY) / this.scale
       // 展示选中区域
       this.isShowArea = true
 
       const move = (moveEvent: MouseEvent) => {
-        this.width = Math.abs(moveEvent.clientX - startX)
-        this.height = Math.abs(moveEvent.clientY - startY)
+        this.width = Math.abs(moveEvent.clientX - startX) / this.scale
+        this.height = Math.abs(moveEvent.clientY - startY) / this.scale
         if (moveEvent.clientX < startX) {
-          this.start.x = moveEvent.clientX - this.editorX
+          this.start.x = (moveEvent.clientX - this.editorX) / this.scale
         }
 
         if (moveEvent.clientY < startY) {
-          this.start.y = moveEvent.clientY - this.editorY
+          this.start.y = (moveEvent.clientY - this.editorY) / this.scale
         }
       }
 
@@ -233,10 +236,10 @@ export default defineComponent({
         if (component.component == 'Group') {
           ;(component.propValue as ComponentData[]).forEach((item) => {
             const rectInfo = $(`#component${item.id}`).getBoundingClientRect()
-            style.left = rectInfo.left - this.editorX
-            style.top = rectInfo.top - this.editorY
-            style.right = rectInfo.right - this.editorX
-            style.bottom = rectInfo.bottom - this.editorY
+            style.left = (rectInfo.left - this.editorX) / this.scale
+            style.top = (rectInfo.top - this.editorY) / this.scale
+            style.right = (rectInfo.right - this.editorX) / this.scale
+            style.bottom = (rectInfo.bottom - this.editorY) / this.scale
 
             if (style.left < left) left = style.left
             if (style.top < top) top = style.top

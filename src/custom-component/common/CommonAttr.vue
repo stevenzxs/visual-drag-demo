@@ -9,14 +9,11 @@
               v-model:value="curComponent.style[key]"
               show-alpha
             ></n-color-picker>
-            <n-select v-else-if="selectKey.includes(key)" v-model:value="curComponent.style[key]">
-              <n-option
-                v-for="item in optionMap[key]"
-                :key="item.value"
-                :label="item.label"
-                :value="item.value"
-              ></n-option>
-            </n-select>
+            <n-select
+              v-else-if="selectKey.includes(key)"
+              v-model:value="curComponent.style[key]"
+              :options="optionMap[key]"
+            />
             <n-input-number
               v-else-if="key == 'fontSize' && curComponent?.component == 'VText'"
               v-model:value="curComponent.style[key]"
@@ -32,6 +29,8 @@
           </n-form-item>
         </n-form>
       </n-collapse-item>
+      <ImageSource v-if="curComponent?.component === 'Picture'"></ImageSource>
+      <IconSource v-if="curComponent?.component === 'SVGIcon'"></IconSource>
       <Request v-if="curComponent?.request"></Request>
       <Linkage v-if="curComponent?.linkage"></Linkage>
     </n-collapse>
@@ -50,10 +49,12 @@ import {
 } from '@/utils/attr'
 import Request from './Request.vue'
 import Linkage from './Linkage.vue'
+import ImageSource from './ImageSource.vue'
+import IconSource from './IconSource.vue'
 import type { ComponentData } from '@/types/component'
 
 export default defineComponent({
-  components: { Request, Linkage },
+  components: { Request, Linkage, ImageSource, IconSource },
   data(): {
     optionMap: Record<string, { label: string; value: string }[]>
     styleData: { key: string; label: string }[]
@@ -123,8 +124,96 @@ export default defineComponent({
 
 <style lang="scss">
 .v-common-attr {
-  .n-input__prefix {
-    padding: 0 10px;
+  padding: 8px;
+  max-height: calc(100vh - 200px);
+  overflow-y: auto;
+
+  :deep(.n-collapse-item__content) {
+    padding: 8px 4px;
+    background-color: #fff;
+    max-height: 400px;
+    overflow-y: auto;
+  }
+
+  :deep(.n-form) {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-gap: 10px;
+
+    .n-form-item {
+      width: 100%;
+      min-height: 40px;
+      height: auto;
+      margin-bottom: 0;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      background-color: #fff;
+      padding: 2px 5px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      cursor: grab;
+      text-align: center;
+      user-select: none;
+      transition: all 0.3s;
+
+      &:hover {
+        border-color: #409eff;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+
+      &:active {
+        cursor: grabbing;
+      }
+
+      .n-form-item-label {
+        font-size: 12px;
+        font-weight: 500;
+        color: #606266;
+        margin-bottom: 2px;
+        line-height: 1.2;
+        text-align: center;
+      }
+
+      .n-form-item-blank {
+        min-height: auto;
+      }
+
+      .n-input-number,
+      .n-select {
+        width: 100%;
+      }
+
+      .n-color-picker {
+        width: 100%;
+        position: relative;
+        z-index: 1;
+
+        .n-color-picker-trigger {
+          width: 100%;
+          height: 20px;
+          padding: 0 4px;
+        }
+
+        .n-color-picker-panel {
+          z-index: 100;
+        }
+      }
+
+      .n-input-number {
+        .n-input__input-el {
+          text-align: center;
+          font-size: 12px;
+          padding: 0 2px;
+          height: 18px;
+        }
+      }
+
+      .n-base-selection {
+        min-height: 20px;
+        font-size: 12px;
+      }
+    }
   }
 }
 </style>

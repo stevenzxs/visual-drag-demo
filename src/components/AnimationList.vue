@@ -50,7 +50,6 @@
 </template>
 
 <script lang="ts">
-import type { ComponentPublicInstance } from 'vue'
 import { SettingsOutline } from '@vicons/ionicons5'
 import Modal from '@/components/Modal'
 import eventBus from '@/utils/eventBus'
@@ -60,6 +59,7 @@ import runAnimation from '@/utils/runAnimation'
 import AnimationSettingModal from './AnimationSettingModal.vue'
 import type { ComponentData, ComponentAnimation } from '@/types/component'
 import type { EditorState } from '@/types/store'
+import { deepCopy } from '@/utils/utils'
 
 interface AnimationWithPending extends ComponentAnimation {
   pending?: boolean
@@ -99,7 +99,9 @@ export default {
   },
   methods: {
     addAnimation(animate: ComponentAnimation): void {
-      this.$store.commit('addAnimation', animate)
+      // 深拷贝动画对象，避免引用问题
+      const animation = deepCopy(animate)
+      this.$store.commit('addAnimation', animation)
       this.isShowAnimation = false
     },
 
@@ -123,9 +125,10 @@ export default {
       if (animate.pending) return
 
       animate.pending = true
-      const refs = this.$refs[animate.value] as ComponentPublicInstance[]
+      // 在 v-for 中使用 :ref，返回的是 HTMLElement 数组
+      const refs = this.$refs[animate.value] as HTMLElement[]
       if (refs && refs.length > 0) {
-        await runAnimation(refs[0].$el, [animate])
+        await runAnimation(refs[0], [animate])
       }
 
       setTimeout(() => {
@@ -138,50 +141,78 @@ export default {
 
 <style lang="scss">
 .animation-list {
-  .cursor {
-    cursor: pointer;
-  }
+  padding: 16px;
 
   .div-animation {
-    text-align: center;
+    .n-button {
+      margin-right: 8px;
+      margin-bottom: 12px;
+
+      &:last-child {
+        margin-right: 0;
+      }
+    }
 
     & > div {
-      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
     }
 
     .n-tag {
-      display: block;
-      width: 50%;
-      margin: auto;
-      margin-bottom: 10px;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0;
       cursor: pointer;
+      transition: all 0.2s;
+
+      &:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
     }
   }
 
-  .n-scrollbar-container {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    padding-left: 10px;
+  .animate-container {
+    height: 100%;
+
+    :deep(.n-scrollbar-content) {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      padding: 16px;
+    }
 
     .animate {
       cursor: pointer;
-    }
+      transition: all 0.2s;
+      width: 100%;
 
-    .animate > div {
-      width: 100px;
-      height: 60px;
-      background: #f5f8fb;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 12px;
-      margin-bottom: 10px;
-      font-size: 12px;
-      color: #333;
-      border-radius: 3px;
-      user-select: none;
-      cursor: pointer;
+      &:hover {
+        transform: translateY(-2px);
+      }
+
+      > div {
+        height: 60px;
+        background: var(--placeholder-bg-color, #f5f8fb);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        color: var(--text-color, #333);
+        border-radius: 6px;
+        user-select: none;
+        cursor: pointer;
+        border: 1px solid var(--border-color, #e0e0e0);
+        transition: all 0.2s;
+
+        &:hover {
+          background: var(--actived-bg-color-light, #ecf5ff);
+          border-color: var(--actived-bg-color, #409eff);
+        }
+      }
     }
   }
 }

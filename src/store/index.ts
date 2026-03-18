@@ -148,6 +148,12 @@ const data = {
       }
     },
 
+    setComponentPropValue({ curComponent }: StoreState, { propValue }: { propValue: any }) {
+      if (curComponent) {
+        curComponent.propValue = propValue
+      }
+    },
+
     setComponentData(state: StoreState, componentData: ComponentData[] = []) {
       state.componentData = componentData
     },

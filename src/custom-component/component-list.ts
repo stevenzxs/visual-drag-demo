@@ -29,6 +29,7 @@ const list = [
   {
     component: 'VText',
     label: '文字',
+    category: 'basic',
     propValue: '双击编辑文字',
     icon: 'wenben',
     request: {
@@ -55,6 +56,7 @@ const list = [
   {
     component: 'VButton',
     label: '按钮',
+    category: 'basic',
     propValue: '按钮',
     icon: 'button',
     style: {
@@ -75,9 +77,13 @@ const list = [
   {
     component: 'Picture',
     label: '图片',
+    category: 'basic',
     icon: 'tupian',
     propValue: {
-      url: require('@/assets/title.jpg'),
+      url: '',
+      imageSource: 'upload', // 'upload' | 'icon' | 'custom'
+      customUrl: '',
+      selectedIcon: '',
       flip: {
         horizontal: false,
         vertical: false,
@@ -90,8 +96,24 @@ const list = [
     },
   },
   {
+    component: 'SVGIcon',
+    label: '图标',
+    category: 'basic',
+    icon: 'ziyouquxian',
+    propValue: {
+      svgCode: '',
+      iconColor: '#909399',
+    },
+    style: {
+      width: 64,
+      height: 64,
+      borderRadius: '',
+    },
+  },
+  {
     component: 'RectShape',
     label: '矩形',
+    category: 'basic',
     propValue: '&nbsp;',
     icon: 'juxing',
     style: {
@@ -114,6 +136,7 @@ const list = [
   {
     component: 'LineShape',
     label: '直线',
+    category: 'basic',
     propValue: '',
     icon: 'zhixian',
     style: {
@@ -125,6 +148,7 @@ const list = [
   {
     component: 'CircleShape',
     label: '圆形',
+    category: 'basic',
     propValue: '&nbsp;',
     icon: '24gl-circle',
     style: {
@@ -147,6 +171,7 @@ const list = [
   {
     component: 'SVGStar',
     label: '星形',
+    category: 'basic',
     icon: 'kongwujiaoxing',
     propValue: '',
     style: {
@@ -165,6 +190,7 @@ const list = [
   {
     component: 'SVGTriangle',
     label: '三角形',
+    category: 'basic',
     icon: 'xingzhuang-sanjiaoxing',
     propValue: '',
     style: {
@@ -183,6 +209,7 @@ const list = [
   {
     component: 'VTable',
     label: '表格',
+    category: 'basic',
     icon: 'biaoge',
     propValue: {
       data: [
@@ -214,6 +241,7 @@ const list = [
   {
     component: 'VChart',
     label: '图表',
+    category: 'basic',
     icon: 'chart',
     propValue: {
       chart: 'VChart',
@@ -251,6 +279,32 @@ const list = [
     },
     style: {
       width: 800,
+      height: 500,
+      borderRadius: '',
+    },
+  },
+  {
+    component: 'ProjectorControl',
+    label: '投影仪控制',
+    category: 'advanced',
+    icon: 'projector',
+    propValue: {
+      statusLabel: '投影仪状态',
+      statusOn: '已开启',
+      statusOff: '已关闭',
+      closeText: '关闭投影仪',
+      upText: '升起幕布',
+      pauseText: '暂停',
+      downText: '降下幕布',
+      showIcon: true,
+      statusColor: '#838485',
+      onColor: '#1c82ef',
+      offColor: '#999999',
+      closeBtnColor: '#f8c0c4',
+      closeBtnBg: '#f5212c',
+    },
+    style: {
+      width: 400,
       height: 500,
       borderRadius: '',
     },

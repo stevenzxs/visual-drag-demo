@@ -49,6 +49,7 @@ export interface ComponentAnimation {
   label: string
   value: string
   animationTime?: number
+  isLoop?: boolean
 }
 
 export interface ComponentData {

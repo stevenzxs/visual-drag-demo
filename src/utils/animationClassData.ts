@@ -3,6 +3,7 @@ export interface AnimationClassItem {
   value: string
   pending?: boolean
   animationTime?: number
+  isLoop?: boolean
 }
 
 export interface AnimationClassCategory {
@@ -109,6 +110,9 @@ animationClassData.forEach((item) => {
 
     // 动画默认运行时间
     e.animationTime = 1
+
+    // 是否循环播放
+    e.isLoop = false
   })
 })
 

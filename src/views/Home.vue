@@ -240,17 +240,19 @@ export default {
 
     .left,
     .right {
-      position: absolute;
-      height: 100%;
-      top: 0;
       transition: all 0.3s;
       background: var(--main-bg-color);
       color: var(--text-color);
+      padding: 0px 5px;
     }
 
     .left {
+      position: fixed;
+      height: calc(100% - 64px);
       width: 200px;
       left: 0;
+      top: 64px;
+      z-index: 10;
 
       .real-time-component-list .list:hover {
         color: var(--text-color);
@@ -312,14 +314,56 @@ export default {
     }
 
     .right {
-      position: absolute;
-      height: 100%;
+      position: fixed;
+      height: calc(100% - 64px);
       width: 288px;
       right: 0;
-      top: 0;
+      top: 64px;
       transition: all 0.3s;
-      overflow-y: auto;
+      overflow: hidden;
       background-color: var(--main-bg-color);
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+
+      // 让 n-tabs 占满剩余空间
+      :deep(.n-tabs) {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+
+        .n-tabs-nav {
+          flex-shrink: 0;
+        }
+
+        .n-tabs-pane-wrapper {
+          flex: 1;
+          overflow-y: auto;
+        }
+      }
+
+      // 统一右侧面板内边距
+      .n-tabs-tab-pane {
+        padding: 0;
+      }
+
+      .n-collapse {
+        border-radius: 6px;
+        overflow: hidden;
+      }
+
+      .n-collapse-item__header {
+        padding: 12px 16px;
+        font-weight: 500;
+      }
+
+      .n-collapse-item__content {
+        padding: 0;
+      }
+
+      .n-form-item {
+        padding: 0 16px;
+      }
 
       .n-select {
         width: 100%;
@@ -327,6 +371,7 @@ export default {
 
       .n-form-item-label {
         color: var(--text-color);
+        font-weight: 500;
       }
 
       .n-tabs-tab {
@@ -411,17 +456,9 @@ export default {
     border-bottom-color: transparent !important;
   }
 
-  .n-tabs-tab {
-    color: var(--text-color);
-  }
-
   .animation-list {
     .n-tabs.n-tabs--top {
       background-color: var(--main-bg-color);
-    }
-
-    .n-scrollbar-container {
-      margin-top: 30px;
     }
   }
 

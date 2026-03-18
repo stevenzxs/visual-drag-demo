@@ -6,12 +6,10 @@
       <n-button @click="onExportJSON">导出</n-button>
       <n-button @click="undo">撤消</n-button>
       <n-button @click="redo">重做</n-button>
-      <label for="input" class="insert">
-        插入图片
-        <input id="input" type="file" hidden @change="handleFileChange" />
-      </label>
+      <n-button @click="handleInsertClick">插入图片</n-button>
+      <input id="input" ref="fileInput" type="file" hidden @change="handleFileChange" />
 
-      <n-button style="margin-left: 10px" @click="preview(false)"> 预览 </n-button>
+      <n-button @click="preview(false)">预览</n-button>
       <n-button @click="save">保存</n-button>
       <n-button @click="clearCanvas">清空画布</n-button>
       <n-button :disabled="!areaData?.components?.length" @click="compose"> 组合 </n-button>
@@ -110,6 +108,7 @@ import eventBus from '@/utils/eventBus'
 import { $ } from '@/utils/utils'
 import changeComponentsSizeWithScale, { changeComponentSizeWithScale } from '@/utils/changeComponentsSizeWithScale'
 import { getComponentRotatedStyle } from '@/utils/style'
+import { readImageFile, getFileFromEvent } from '@/utils/fileUtils'
 import type { ComponentData, CanvasStyleData } from '@/types/component'
 import type { EditorState } from '@/types/store'
 
@@ -281,19 +280,16 @@ export default {
       this.$store.commit('redo')
     },
 
-    handleFileChange(e: Event): void {
-      const target = e.target as HTMLInputElement
-      const file = target.files?.[0]
+    handleInsertClick(): void {
+      ;(this.$refs.fileInput as HTMLInputElement)?.click()
+    },
+
+    async handleFileChange(e: Event): Promise<void> {
+      const file = getFileFromEvent(e)
       if (!file) return
 
-      if (!file.type.includes('image')) {
-        toast('只能插入图片')
-        return
-      }
-
-      const reader = new FileReader()
-      reader.onload = (res) => {
-        const fileResult = res.target?.result as string
+      try {
+        const fileResult = await readImageFile(file)
         const img = new Image()
         img.onload = () => {
           const component: ComponentData = {
@@ -308,12 +304,11 @@ export default {
           changeComponentSizeWithScale(component)
           this.$store.commit('addComponent', { component })
           this.$store.commit('recordSnapshot')
-          $('#input').setAttribute('type', 'text')
-          $('#input').setAttribute('type', 'file')
         }
         img.src = fileResult
+      } catch (error) {
+        toast(error instanceof Error ? error.message : '图片读取失败')
       }
-      reader.readAsDataURL(file)
     },
 
     preview(isScreenshot: boolean): void {
@@ -419,7 +414,7 @@ export default {
 
   .align-dropdown-wrapper {
     display: inline-block;
-    margin-left: 10px;
+    margin-left: 8px;
     vertical-align: middle;
 
     .align-dropdown,
@@ -430,7 +425,7 @@ export default {
 
   .canvas-config {
     display: inline-block;
-    margin-left: 10px;
+    margin-left: 8px;
     font-size: 14px;
     color: var(--text-color);
 
@@ -452,6 +447,7 @@ export default {
     background: var(--main-bg-color);
     border: 1px solid var(--toolbar-border-color);
     color: var(--button-text-color);
+    margin-right: 8px;
   }
 
   .n-button:hover {
@@ -460,42 +456,8 @@ export default {
     color: var(--main-bg-color);
   }
 
-  .insert {
-    display: inline-block;
-    line-height: 1;
-    white-space: nowrap;
-    cursor: pointer;
-    border: 1px solid var(--toolbar-border-color);
-    color: var(--text-color);
-    appearance: none;
-    text-align: center;
-    box-sizing: border-box;
-    outline: 0;
-    margin: 0;
-    transition: 0.1s;
-    font-weight: 500;
-    padding: 9px 15px;
-    font-size: 12px;
-    border-radius: 3px;
-    margin-left: 10px;
-  }
-
-  .insert {
-    background: var(--main-bg-color);
-    border: 1px solid var(--toolbar-border-color);
-    color: var(--button-text-color);
-
-    &:active {
-      background: var(--button-active-text-color);
-      border-color: var(--actived-bg-color);
-      color: var(--main-bg-color);
-    }
-
-    &:hover {
-      background: var(--button-active-text-color);
-      border-color: var(--actived-bg-color);
-      color: var(--main-bg-color);
-    }
+  .n-button:last-of-type {
+    margin-right: 0;
   }
 
   .n-button.n-button--disabled {
